@@ -1,0 +1,103 @@
+// The rules of the skill tree: what there is to learn, what it takes and what it does. No engine code.
+#pragma once
+
+#include <array>
+#include <cstdint>
+
+namespace SkillTree {
+
+enum Skill {
+    kVitality,
+    kRecovery,
+    kSurgeon,
+    kSecondWind,
+    kFireproof,
+    kBlastproof,
+    kImmunity,
+    kStamina,
+    kRest,
+    kMovingTarget,
+    kJump,
+    kLanding,
+    kSwimmer,
+    kAdrenaline,
+    kColdBlood,
+    kGunsmith,
+    kFury,
+    kButcher,
+    kPathfinder,
+    kUnseen,
+    kShadow,
+    kLuck,
+    kSkillCount
+};
+
+inline constexpr int kMaxRanks = 3;
+
+struct SkillInfo {
+    const char* key;       // on the player's entity, which the game saves
+    int ranks;
+    int needs;             // the skill to have a rank of first, or -1
+    int level = 1;         // the player's level its first rank takes
+};
+
+const SkillInfo& InfoOf(int skill);
+
+// What the save holds.
+struct Progress {
+    int xp = 0;
+    std::array<int, kSkillCount> ranks{};
+    bool operator==(const Progress&) const = default;
+};
+
+// Every level past the first brings a point, and every rank costs one.
+int PointsLeft(const Progress& progress);
+
+// The player's level that `rank` of a skill takes, counted from 1.
+int LevelNeeded(int skill, int rank);
+
+enum class Obstacle { None, Maxed, Locked, LowLevel, NoPoints };
+Obstacle ObstacleTo(const Progress& progress, int skill);
+
+// A rank read from a save, brought into range.
+int ClampRank(int skill, int rank);
+
+// What the ranks come to. A share of 1 leaves the game's own value.
+struct Effects {
+    float damage = 1.0f;      // shares of a hit: any, and on top of it by what dealt it
+    float burn = 1.0f;
+    float blast = 1.0f;
+    float fall = 1.0f;
+    float moving = 1.0f;      // while sprinting or sliding
+    float regenDelay = 1.0f;  // of the wait before health refills
+    float surgeryBars = 0.0f; // health bars surgery leaves on top of the game's own
+    bool secondWind = false;
+    float staminaDrain = 1.0f;
+    float staminaGain = 1.0f;
+    float jump = 1.0f;
+    float killStamina = 0.0f;     // of all the stamina, back for a kill
+    float headshotRefill = 0.0f;  // of what the current health bar lacks
+    int macheteBars = 0;
+    float unseen = 0.0f;          // how much of the player soldiers miss, far off
+    float unseenCrouched = 0.0f;  // of what is left, on top of it
+    float scoutXp = 1.0f;
+    float malaria = 1.0f;         // of the pace at which the next attack draws near
+    float swim = 1.0f;
+    float fury = 1.0f;            // of a hit, right after a machete kill
+    float wear = 1.0f;            // of what a shot takes off the gun
+    float luck = 0.0f;            // the chance of more in a diamond case
+};
+Effects EffectsOf(const Progress& progress);
+
+// The share of the player's visibility a soldier `distance` metres away is left with. Up close nothing
+// helps, or a soldier would never make out whoever stands before him.
+float VisibilityShare(const Effects& effects, bool crouched, float distance);
+
+// The diamonds a case holds on top of its own. The same save and case always give the same, so loading
+// brings no second try; what a lower chance gives, a higher one gives too.
+int ExtraDiamonds(float chance, uint32_t seed, uint64_t caseId);
+
+// Health with `share` of what its current bar lacks filled in.
+float RefillBar(float health, float bar, float most, float share);
+
+}

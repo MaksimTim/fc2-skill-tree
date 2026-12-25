@@ -1,0 +1,7 @@
+# Built by build.cmd
+build/
+# Earlier builds, kept on this PC only
+backup/
+*.log
+.vs/
+__pycache__/

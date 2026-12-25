@@ -1,0 +1,1 @@
+Adds experience, 40 levels and a skill tree to Far Cry 2. Earn XP for kills, missions, scouting and diamond cases, then spend skill points on 22 skills in four branches: Survival, Movement, Combat and Scouting. Works with existing saves. English and Russian. Requires FCSE.
