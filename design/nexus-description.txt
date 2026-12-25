@@ -1,21 +1,19 @@
-[size=5][b]Skill Tree[/b][/size]
+[color=#f1c232][size=5][b]Skill Tree[/b][/size][/color]
 
 Far Cry 2 now has experience, levels and a skill tree. Fight, scout and complete missions to earn experience. Every new level gives you a skill point, and you choose what your mercenary gets better at.
 
-There are [b]22 skills with 46 ranks[/b] in four branches. The top level is 40, which gives you 39 points, so you cannot learn everything. The skills do not repeat the upgrades you buy with diamonds in the weapon shop.
+There are [b][color=#00ffff]22 skills with 46 ranks[/color][/b] in four branches. The top level is 40, which gives you 39 points, so you cannot learn everything. The skills do not repeat the upgrades you buy with diamonds in the weapon shop.
 
-[size=4][b]How it works[/b][/size]
+[color=#e69138][size=4][b]How it works[/b][/size][/color]
 [list]
-[*]Press [b]K[/b] to open the skill screen. The game pauses while it is open.[/*]
+[*][color=#00ffff]Press [b]K[/b][/color] to open the skill screen. The game pauses while it is open.[/*]
 [*]Use the mouse or the arrow keys to choose a skill, and press Enter or the button to learn it.[/*]
 [*]Each rank costs one point. Second ranks open at level 5, and third ranks at level 10.[/*]
 [*]Your level and skills are stored in your savegame, so every save has its own progress.[/*]
 [*]You can start with an existing save. You begin at level 1, and things you did before do not count.[/*]
 [/list]
-
-[size=4][b]Skills[/b][/size]
-
-[b]Survival[/b]
+[color=#e69138][size=4][b]Skills[/b][/size][/color]
+[b][color=#93c47d]Survival[/color][/b]
 [list]
 [*][b]Toughness[/b]: you take 8 / 16% less damage.[/*]
 [*][b]Quick Recovery[/b]: a partly lost health bar starts refilling after 3 seconds instead of 5.[/*]
@@ -25,8 +23,7 @@ There are [b]22 skills with 46 ranks[/b] in four branches. The top level is 40, 
 [*][b]Blast Resistance[/b]: you take 15 / 30% less explosion damage.[/*]
 [*][b]Immunity[/b]: malaria attacks are 25 / 50% rarer.[/*]
 [/list]
-
-[b]Movement[/b]
+[b][color=#93c47d]Movement[/color][/b]
 [list]
 [*][b]Endurance[/b]: you use 15 / 30 / 45% less stamina.[/*]
 [*][b]Quick Rest[/b]: stamina comes back 25 / 50% faster.[/*]
@@ -35,25 +32,22 @@ There are [b]22 skills with 46 ranks[/b] in four branches. The top level is 40, 
 [*][b]Soft Landing[/b]: you take 30 / 60% less fall damage.[/*]
 [*][b]Swimmer[/b]: you swim 15 / 30% faster.[/*]
 [/list]
-
-[b]Combat[/b]
+[b][color=#93c47d]Combat[/color][/b]
 [list]
 [*][b]Adrenaline[/b]: every kill gives back 15 / 30 / 45% of your stamina.[/*]
-[*][b]Cold Blood[/b]: a headshot kill refills half / all of a partly lost health bar.[/*]
+[*][b]Cold Blood[/b]: a headshot kill refills half / all of the one health bar you have partly lost. That is one bar out of five, so never more than 20% of your health.[/*]
 [*][b]Gunsmith[/b]: your weapons wear out 20 / 40% more slowly as you fire.[/*]
 [*][b]Fury[/b]: you take 20 / 40% less damage for 2 seconds after a machete kill.[/*]
 [*][b]Butcher[/b]: a machete kill gives back 1 / 2 health bars.[/*]
 [/list]
-
-[b]Scouting[/b]
+[b][color=#93c47d]Scouting[/color][/b]
 [list]
 [*][b]Pathfinder[/b]: you get 25 / 50% more experience for guard posts, safe houses and diamond cases.[/*]
 [*][b]Stealth[/b]: outside a fight you are 10 / 20 / 30% harder to notice from afar. It does not help up close.[/*]
 [*][b]Shadow[/b]: you are another 10 / 20% harder to notice while crouched.[/*]
 [*][b]Luck[/b]: a diamond case has a 30 / 60% chance to hold 1 or 2 more diamonds.[/*]
 [/list]
-
-[size=4][b]Experience[/b][/size]
+[color=#e69138][size=4][b]Experience[/b][/size][/color]
 [list]
 [*]Kill: 10, or 15 for a headshot or a machete kill[/*]
 [*]Vehicle destroyed with enemies in it: 40, plus the kills[/*]
@@ -68,7 +62,7 @@ There are [b]22 skills with 46 ranks[/b] in four branches. The top level is 40, 
 [/list]
 Only faction mercenaries and assassination targets give experience for kills.
 
-[size=4][b]Settings[/b][/size]
+[color=#e69138][size=4][b]Settings[/b][/size][/color]
 You can change these in the Mod Configuration Menu:
 [list]
 [*][b]Skill screen key[/b]: K, L, O, P, F6, F7 or F8.[/*]
@@ -76,13 +70,11 @@ You can change these in the Mod Configuration Menu:
 [*][b]Language[/b]: English or Russian. Auto follows the language of your game.[/*]
 [*][b]Verbose log[/b]: writes more details to fcse.log. Off by default, turn it on before you report a problem.[/*]
 [/list]
-
-[size=4][b]Requirements[/b][/size]
+[color=#e69138][size=4][b]Requirements[/b][/size][/color]
 [list]
 [*][url=https://www.nexusmods.com/farcry2/mods/368]FCSE[/url] 1.5.0 or later (which needs Far Cry 2 patch 1.03).[/*]
 [/list]
-
-[size=4][b]Installing[/b][/size]
+[color=#e69138][size=4][b]Installing[/b][/size][/color]
 [list=1]
 [*]Install FCSE.[/*]
 [*]In JackAll, open the Mods tab, click [b]Import mod[/b], choose the zip and click [b]Deploy mods[/b].[/*]
@@ -92,14 +84,13 @@ To install by hand instead, unpack the zip into [b]Far Cry 2\bin[/b]. Use only o
 
 To remove the mod, turn it off in JackAll and deploy again, or delete the folder [b]bin\plugins\skilltree[/b]. The mod itself changes no game files. Back up your saves first if you may want your level and skills back later.
 
-[size=4][b]Known issues[/b][/size]
+[color=#e69138][size=4][b]Known issues[/b][/size][/color]
 [list]
 [*]The mod was tested on the GOG version. It is built to support the Steam and Ubisoft Connect version too, but I have not tested it there. Please tell me if it works for you.[/*]
-[*]The skill screen does not support a gamepad yet. Use the keyboard and mouse for it. Experience and learned skills work with any controls.[/*]
 [*]You cannot take skill points back yet, so choose with care.[/*]
 [/list]
 If something goes wrong, please attach [b]Far Cry 2\bin\fcse.log[/b] to your report.
 
-[size=4][b]Credits[/b][/size]
+[color=#e69138][size=4][b]Credits[/b][/size][/color]
 Contains code from Far Cry 2 Modding by Bálint Juhász — https://github.com/jbebe/farcry-sdk
 Thank you for FCSE and for the documentation of the game's engine.
