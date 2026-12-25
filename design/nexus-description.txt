@@ -95,6 +95,7 @@ To remove the mod, turn it off in JackAll and deploy again, or delete the folder
 [size=4][b]Known issues[/b][/size]
 [list]
 [*]The mod was tested on the GOG version. It is built to support the Steam and Ubisoft Connect version too, but I have not tested it there. Please tell me if it works for you.[/*]
+[*]The skill screen does not support a gamepad yet. Use the keyboard and mouse for it. Experience and learned skills work with any controls.[/*]
 [*]You cannot take skill points back yet, so choose with care.[/*]
 [/list]
 If something goes wrong, please attach [b]Far Cry 2\bin\fcse.log[/b] to your report.
