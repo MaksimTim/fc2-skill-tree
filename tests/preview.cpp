@@ -182,7 +182,8 @@ int main(int argc, char** argv) {
                   {1920, 1080, true, L"preview_notebook_english.png", false, kEnglish, Panel::Style::Notebook},
                   {1024, 768, true, L"preview_notebook_4x3.png", false, kRussian, Panel::Style::Notebook},
                   {3840, 2160, true, L"preview_notebook_4k.png", false, kRussian, Panel::Style::Notebook},
-                  {1920, 1080, false, L"preview_notebook_toast.png", false, kRussian, Panel::Style::Notebook}};
+                  {1920, 1080, false, L"preview_notebook_toast.png", false, kRussian, Panel::Style::Notebook},
+                  {1920, 1080, false, L"preview_notebook_toast_english.png", false, kEnglish, Panel::Style::Notebook}};
     D3DPRESENT_PARAMETERS present{};
     present.Windowed = TRUE;
     present.SwapEffect = D3DSWAPEFFECT_DISCARD;

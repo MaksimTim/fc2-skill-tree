@@ -1,0 +1,6 @@
+1.1.0
+- New look: the skill screen is now drawn on the game's own pause menu notebook, with worn paper, ink and red brush strokes. The pop-up messages match it.
+- The old dark panel is still there: set "Skill screen look" to Classic.
+- Skills are now selected by clicking, not by moving the mouse over them.
+- The skill screen now uses the game's own menu sounds. You can turn them off with "Skill screen sounds".
+- High Jump: 20 / 40% instead of 15 / 30%.
