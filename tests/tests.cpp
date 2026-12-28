@@ -1,6 +1,7 @@
 #include "gamma.h"
 #include "attribution.h"
 #include "feed.h"
+#include "gamefiles.h"
 #include "progress.h"
 #include "skills.h"
 #include "words.h"
@@ -191,7 +192,7 @@ static void WhatSkillsDo() {
     const Effects all = EffectsOf(p);
     CHECK(Near(all.damage, 0.84f) && Near(all.burn, 0.4f) && Near(all.blast, 0.7f) && Near(all.fall, 0.4f));
     CHECK(Near(all.moving, 0.65f) && Near(all.regenDelay, 0.6f) && all.surgeryBars == 2.0f && all.secondWind);
-    CHECK(Near(all.staminaDrain, 0.55f) && Near(all.staminaGain, 1.5f) && Near(all.jump, 1.3f));
+    CHECK(Near(all.staminaDrain, 0.55f) && Near(all.staminaGain, 1.5f) && Near(all.jump, 1.4f));
     CHECK(Near(all.killStamina, 0.45f) && all.headshotRefill == 1.0f && all.macheteBars == 2);
     CHECK(Near(all.scoutXp, 1.5f));
     CHECK(Near(all.malaria, 0.5f) && Near(all.swim, 1.3f) && Near(all.fury, 0.6f) && Near(all.wear, 0.6f) && Near(all.luck, 0.6f));
@@ -270,7 +271,55 @@ static void Messages() {
     CHECK(f.Lines().size() == kFeedLines && f.Lines()[0].label == labels[6]);
 }
 
+static void Files() {
+    using GameFiles::Bytes;
+    CHECK(GameFiles::PathKey("ui/textures/common/Hardcore.xbt") == 0xD580E9A0);
+    // Four letters as they are, the same four again, and the end.
+    const Bytes packed{21, 'a', 'b', 'c', 'd', 0x6C, 0, 0x11, 0, 0};
+    const Bytes whole{'a', 'b', 'c', 'd', 'a', 'b', 'c', 'd'};
+    CHECK(GameFiles::Unpack(packed, 8) == whole);
+    CHECK(GameFiles::Unpack(packed, 7).empty() && GameFiles::Unpack(packed, 9).empty());
+    CHECK(GameFiles::Unpack({}, 8).empty());
+    for (size_t length = 0; length < packed.size(); ++length) {
+        CHECK(GameFiles::Unpack(Bytes(packed.begin(), packed.begin() + length), 8).empty());
+    }
+    // Damaged data is refused or comes out the right size, and nothing worse.
+    uint32_t random = 1;
+    for (int i = 0; i < 200'000; ++i) {
+        Bytes damaged(24);
+        for (uint8_t& byte : damaged) {
+            random = random * 1664525 + 1013904223;
+            byte = static_cast<uint8_t>(random >> 24);
+        }
+        const size_t size = GameFiles::Unpack(damaged, 64).size();
+        CHECK(size == 0 || size == 64);
+    }
+
+    // A texture of one block: a header of 12 bytes, that of a DDS, then red over blue.
+    Bytes texture(12 + 128 + 8);
+    const auto put = [&](size_t at, uint32_t value) {
+        for (int i = 0; i < 4; ++i) {
+            texture[at + i] = static_cast<uint8_t>(value >> 8 * i);
+        }
+    };
+    put(0, 0x00584254);
+    put(8, 12);
+    put(12, 0x20534444);
+    put(12 + 12, 4);
+    put(12 + 16, 4);
+    put(12 + 84, 0x31545844);
+    put(12 + 128, 0x001FF800);
+    put(12 + 132, 0x55550000);
+    const Image image = GameFiles::Decode(texture);
+    CHECK(image.width == 4 && image.height == 4 && image.pixels.size() == 16);
+    CHECK(image.pixels.size() == 16 && image.pixels[0] == 0xFFFF0000 && image.pixels[15] == 0xFF0000FF);
+    texture.pop_back();
+    CHECK(GameFiles::Decode(texture).pixels.empty() && GameFiles::Decode({}).pixels.empty());
+    CHECK(GameFiles::Read("no such folder", {"a", "b"}) == std::vector<Bytes>(2));
+}
+
 int main() {
+    Files();
     Missions();
     Levels();
     Deaths();

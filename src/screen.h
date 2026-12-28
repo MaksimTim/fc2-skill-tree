@@ -1,5 +1,5 @@
 // The skill screen: opens on a key, stops the world, and lets the player choose. Game thread only,
-// but for SetKey.
+// but for the settings.
 #pragma once
 
 #include "skills.h"
@@ -22,5 +22,8 @@ void AnnounceLevel(int level);
 void AnnounceGain(const wchar_t* label, int xp);
 // Whether anything is shown over the game besides the skill screen itself. Any thread.
 void ShowPopups(bool on);
+inline constexpr const char* kLooks[] = {"Notebook", "Classic"};
+// Any thread.
+void SetLook(unsigned index);
 
 }

@@ -7,7 +7,7 @@ There are [b][color=#00ffff]22 skills with 46 ranks[/color][/b] in four branches
 [color=#e69138][size=4][b]How it works[/b][/size][/color]
 [list]
 [*][color=#00ffff]Press [b]K[/b][/color] to open the skill screen. The game pauses while it is open.[/*]
-[*]Use the mouse or the arrow keys to choose a skill, and press Enter or the button to learn it.[/*]
+[*]Click a skill or use the arrow keys to choose it, and press Enter or the button to learn it.[/*]
 [*]Each rank costs one point. Second ranks open at level 5, and third ranks at level 10.[/*]
 [*]Your level and skills are stored in your savegame, so every save has its own progress.[/*]
 [*]You can start with an existing save. You begin at level 1, and things you did before do not count.[/*]
@@ -28,7 +28,7 @@ There are [b][color=#00ffff]22 skills with 46 ranks[/color][/b] in four branches
 [*][b]Endurance[/b]: you use 15 / 30 / 45% less stamina.[/*]
 [*][b]Quick Rest[/b]: stamina comes back 25 / 50% faster.[/*]
 [*][b]Moving Target[/b]: you take 20 / 35% less damage while sprinting or sliding.[/*]
-[*][b]High Jump[/b]: you jump 15 / 30% higher.[/*]
+[*][b]High Jump[/b]: you jump 20 / 40% higher.[/*]
 [*][b]Soft Landing[/b]: you take 30 / 60% less fall damage.[/*]
 [*][b]Swimmer[/b]: you swim 15 / 30% faster.[/*]
 [/list]
@@ -66,6 +66,8 @@ Only faction mercenaries and assassination targets give experience for kills.
 You can change these in the Mod Configuration Menu:
 [list]
 [*][b]Skill screen key[/b]: K, L, O, P, F6, F7 or F8.[/*]
+[*][b]Skill screen look[/b]: Notebook, made from the game's own pause menu, or Classic, the plain dark panel of the first versions.[/*]
+[*][b]Skill screen sounds[/b]: the game's own menu sounds on the skill screen. On by default.[/*]
 [*][b]Pop-up messages[/b]: turn them off if you play without a HUD. You still earn experience.[/*]
 [*][b]Language[/b]: English or Russian. Auto follows the language of your game.[/*]
 [*][b]Verbose log[/b]: writes more details to fcse.log. Off by default, turn it on before you report a problem.[/*]
@@ -93,4 +95,5 @@ If something goes wrong, please attach [b]Far Cry 2\bin\fcse.log[/b] to your rep
 
 [color=#e69138][size=4][b]Credits[/b][/size][/color]
 Contains code from Far Cry 2 Modding by Bálint Juhász — https://github.com/jbebe/farcry-sdk
+Heading font: Rubik Distressed by The Rubik Filtered Project Authors, SIL Open Font License.
 Thank you for FCSE and for the documentation of the game's engine.

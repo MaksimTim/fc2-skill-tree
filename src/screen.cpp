@@ -5,6 +5,7 @@
 #include "input.h"
 #include "overlay.h"
 #include "panel.h"
+#include "sound.h"
 
 #include <windows.h>
 
@@ -44,12 +45,14 @@ namespace {
     bool g_captured = false;
     double g_timeScale = 1.0;
     RECT g_clip{};
-    POINT g_mouse{};
     int g_selected = 0;
     int g_toastLevel = 0;
     uint64_t g_toastUntil = 0;
     Feed g_feed;
     std::atomic<bool> g_showPopups{true};
+    std::atomic<bool> g_classic{false};
+
+    Panel::Style Look() { return Panel::StyleFor(g_classic ? Panel::Style::Classic : Panel::Style::Notebook); }
 
     void BeforePresent(FCSE_MidHookContext* ctx) {
         Overlay::Draw(*reinterpret_cast<IDirect3DDevice9**>(ctx->esi + kDirect3DDevice));
@@ -81,7 +84,6 @@ namespace {
         MapWindowPoints(window, nullptr, reinterpret_cast<POINT*>(&client), 2);
         ClipCursor(&client);
         SetCursorPos((client.left + client.right) / 2, (client.top + client.bottom) / 2);
-        GetCursorPos(&g_mouse);
 
         Input::Capture(true);
         g_captured = g_open = true;
@@ -116,8 +118,6 @@ namespace {
         RECT client{};
         POINT mouse{};
         if (GetClientRect(window, &client) && client.right > 0 && client.bottom > 0 && GetCursorPos(&mouse)) {
-            const bool moved = mouse.x != g_mouse.x || mouse.y != g_mouse.y;
-            g_mouse = mouse;
             ScreenToClient(window, &mouse);
             const auto width = static_cast<float>(client.right);
             const auto height = static_cast<float>(client.bottom);
@@ -126,10 +126,11 @@ namespace {
             const float y = (static_cast<float>(mouse.y) - fit.top) / fit.scale;
             scene.cursorX = static_cast<float>(mouse.x) / width;
             scene.cursorY = static_cast<float>(mouse.y) / height;
-            scene.view.overLearn = Panel::kLearn.Contains(x, y);
+            scene.view.overLearn = Panel::LearnOf(Look()).Contains(x, y);
             const bool click = Input::Pressed(VK_LBUTTON);
-            const int under = Panel::SkillAt(x, y);
-            if (under >= 0 && (moved || click)) {
+            const int under = Panel::SkillAt(x, y, Look());
+            // Not merely under the mouse: it passes over others on its way to the button.
+            if (under >= 0 && click) {
                 g_selected = under;
             }
             if (click && scene.view.overLearn) {
@@ -166,13 +167,23 @@ int Frame(const Progress& progress) {
     int learn = -1;
     if (g_open && (Input::Pressed(VK_ESCAPE) || Input::Pressed(kKeyCodes[g_key]))) {
         Close();
+        Sound::Play(Sound::Menu::Close);
     } else if (!g_open && window != nullptr && Input::Pressed(kKeyCodes[g_key])) {
         Open(window);
+        if (g_open) {
+            Sound::Play(Sound::Menu::Open);
+        }
     }
     if (g_open && window != nullptr) {
+        const int before = g_selected;
         learn = Navigate(window, scene);
         if (learn >= 0 && ObstacleTo(progress, learn) != Obstacle::None) {
             learn = -1;
+        }
+        if (learn >= 0) {
+            Sound::Play(Sound::Menu::Learn);
+        } else if (g_selected != before) {
+            Sound::Play(Sound::Menu::Choose);
         }
     }
     ReleaseInput();
@@ -187,6 +198,7 @@ int Frame(const Progress& progress) {
     scene.open = g_open;
     scene.view.progress = progress;
     scene.view.selected = g_selected;
+    scene.view.style = Look();
     scene.view.language = Spoken();
     scene.toastLevel = g_toastLevel;
     scene.toastKey = kKeyNames[g_key];
@@ -212,6 +224,8 @@ void NoPlayer() {
 }
 
 void ShowPopups(bool on) { g_showPopups = on; }
+
+void SetLook(unsigned index) { g_classic = index == 1; }
 
 void AnnounceGain(const wchar_t* label, int xp) {
     if (g_showPopups && g_canDraw) {

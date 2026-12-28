@@ -1,10 +1,13 @@
 // Draws the overlay the way the game would have it drawn, on a device of its own.
+#include "art.h"
 #include "overlay.h"
+#include "paint.h"
 #include "progress.h"
 
 #include <windows.h>
 
 #include <algorithm>
+#include <chrono>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -81,53 +84,77 @@ static void Arrows() {
 }
 
 // Every text of every language is no wider, and the longer ones no taller, than its place on the screen.
-static void Fits() {
+static void Fits(bool notebook) {
     using namespace Gdiplus;
+    using Panel::Face;
     Bitmap bitmap(8, 8);
     Graphics g(&bitmap);
-    const FontFamily family(L"Segoe UI");
-    const auto fits = [&](const std::wstring& text, float size, bool bold, float width, float height) {
-        const Font font(&family, size, bold ? FontStyleBold : FontStyleRegular, UnitPixel);
+    const auto fits = [&](const std::wstring& text, float size, Face face, float width, float height) {
+        const auto font = Panel::MakeFont(face, size);
         RectF taken;
-        g.MeasureString(text.c_str(), -1, &font, RectF(0, 0, width, 1000), &taken);
+        g.MeasureString(text.c_str(), -1, font.get(), RectF(0, 0, width, 1000), &taken);
         const bool ok = taken.Height <= height;
         if (!ok) {
-            std::printf("does not fit, language %d: %ls\n", Spoken(), text.c_str());
+            std::printf("does not fit, language %d, notebook %d: %ls\n", Spoken(), notebook, text.c_str());
         }
         return ok;
     };
+    const Face plain = notebook ? Face::Ink : Face::Plain;
+    const Face bold = notebook ? Face::Ink : Face::Bold;
+    const Face heading = notebook ? Face::Heading : Face::Bold;
+    // The classic size and width, or the notebook's.
+    const auto of = [&](float classic, float other) { return notebook ? other : classic; };
     for (int language = 0; language < kLanguageCount; ++language) {
         Speak(static_cast<Language>(language));
         for (int skill = 0; skill < kSkillCount; ++skill) {
             const SkillWords& words = WordsOf(skill);
-            CHECK(fits(words.name, 12.5f, true, 170, 20));
-            CHECK(fits(words.name, 22, true, 330, 33));
-            CHECK(fits(words.about, 16, false, 440, 66));
-            CHECK(fits(Say(Phrase::First, {words.name}), 16, true, Panel::kLearn.width, 28));
+            CHECK(fits(words.name, of(12.5f, 12), bold, 170, 20));
+            CHECK(fits(words.name, of(22, 21), bold, of(330, 420), 33));
+            CHECK(fits(words.about, of(16, 15.5f), plain, of(440, 520), 66));
+            CHECK(fits(Say(Phrase::First, {words.name}), of(16, 15), bold, Panel::kLearn.width, 28));
             for (int i = 0; i < InfoOf(skill).ranks; ++i) {
-                CHECK(fits(std::wstring(L"3.  ") + words.effects[i], 16, false, LevelNeeded(skill, i + 1) > 1 ? 295.0f : 390.0f, 26));
+                const bool early = LevelNeeded(skill, i + 1) > 1;
+                CHECK(fits(std::wstring(L"3.  ") + words.effects[i], of(16, 14.5f), plain,
+                           early ? of(295, 440) : of(390, 550), of(26, 24)));
             }
         }
-        CHECK(fits(Say(Phrase::Title), 28, true, 180, 44));
-        CHECK(fits(Say(Phrase::Rank, {L"3", L"3"}), 15, false, 110, 22));
-        CHECK(fits(Say(Phrase::FromLevel, {L"10"}), 14, false, 95, 24));
-        CHECK(fits(Say(Phrase::Available, {L"10"}), 16, true, Panel::kLearn.width, 28));
-        CHECK(fits(Say(Phrase::Learn), 16, true, Panel::kLearn.width, 28));
-        CHECK(fits(Say(Phrase::Points, {L"39"}), 20, true, 320, 30));
-        CHECK(fits(Say(Phrase::LastLevel, {L"100000"}), 17, false, 400, 26));
-        CHECK(fits(Say(Phrase::Keys), 13, false, 600, 22));
+        CHECK(fits(Say(Phrase::Title), of(28, 30), heading, of(180, 260), 44));
+        CHECK(fits(Say(Phrase::Rank, {L"3", L"3"}), of(15, 14), plain, 110, 22));
+        CHECK(fits(Say(Phrase::FromLevel, {L"10"}), of(14, 13), plain, 95, 24));
+        CHECK(fits(Say(Phrase::Available, {L"10"}), of(16, 15), bold, Panel::kLearn.width, 28));
+        CHECK(fits(Say(Phrase::Learn), of(16, 15), bold, Panel::kLearn.width, 28));
+        CHECK(fits(Say(Phrase::Points, {L"39"}), of(20, 19), bold, of(320, 290), 30));
+        CHECK(fits(Say(Phrase::Level, {L"40"}), of(17, 19), plain, of(200, 190), 28));
+        CHECK(fits(Say(Phrase::LastLevel, {L"100000"}), of(17, 15), plain, of(400, 360), 26));
+        CHECK(fits(Say(Phrase::ToNext, {L"2740", L"2740"}), of(17, 15), plain, of(400, 360), 26));
+        CHECK(fits(Say(Phrase::Keys), of(13, 12), plain, 600, 22));
+        CHECK(fits(Say(Phrase::NewLevel, {L"40"}), of(21, 20), heading, Panel::kToast.width, 34));
+        for (const Phrase branch : {Phrase::Survival, Phrase::Movement, Phrase::Combat, Phrase::Scouting}) {
+            CHECK(fits(Say(branch), 15, heading, 270, 28));
+        }
         for (int phrase = static_cast<int>(Phrase::Kill); phrase < static_cast<int>(Phrase::Count); ++phrase) {
-            CHECK(fits(std::wstring(Say(static_cast<Phrase>(phrase))) + L"  ×10", 18, true, 312, 30));
+            CHECK(fits(std::wstring(Say(static_cast<Phrase>(phrase))) + L"  ×10", of(18, 16), bold, of(312, 306), 30));
         }
     }
 }
 
-int main() {
+int main(int argc, char** argv) {
     Arrows();
+    const bool notebook = argc > 1 && Art::Load(argv[1]);
+    if (!notebook) {
+        std::printf("SKIPPED: the notebook look, for there is no Far Cry 2 at '%s'\n", argc > 1 ? argv[1] : "");
+    }
+    for (const Panel::Style style : {Panel::Style::Classic, Panel::Style::Notebook}) {
+        for (int skill = 0; skill < kSkillCount; ++skill) {
+            const Panel::Place at = Panel::PlaceOf(skill, style);
+            CHECK(Panel::SkillAt(at.x, at.y, style) == skill);
+        }
+    }
     ULONG_PTR token = 0;
     const Gdiplus::GdiplusStartupInput input;
     Gdiplus::GdiplusStartup(&token, &input, nullptr);
-    Fits();
+    Fits(false);
+    Fits(true);
     const HWND window = CreateWindowA("STATIC", "preview", WS_OVERLAPPEDWINDOW, 0, 0, 640, 480, nullptr, nullptr,
                                       nullptr, nullptr);
     IDirect3D9* d3d = Direct3DCreate9(D3D_SDK_VERSION);
@@ -142,6 +169,7 @@ int main() {
         const wchar_t* path;
         bool smooth = false;  // multisampled, as the game may be
         Language language = kRussian;
+        Panel::Style style = Panel::Style::Classic;
     } kShots[] = {{1920, 1080, true, L"preview_1080.png"},
                   {1024, 768, true, L"preview_4x3.png"},
                   {3840, 2160, true, L"preview_4k.png"},
@@ -149,7 +177,12 @@ int main() {
                   {2560, 1080, false, L"preview_wide.png"},
                   {3440, 1440, true, L"preview_msaa.png", true},
                   {1920, 1080, true, L"preview_english.png", false, kEnglish},
-                  {1920, 1080, false, L"preview_toast_english.png", false, kEnglish}};
+                  {1920, 1080, false, L"preview_toast_english.png", false, kEnglish},
+                  {1920, 1080, true, L"preview_notebook.png", false, kRussian, Panel::Style::Notebook},
+                  {1920, 1080, true, L"preview_notebook_english.png", false, kEnglish, Panel::Style::Notebook},
+                  {1024, 768, true, L"preview_notebook_4x3.png", false, kRussian, Panel::Style::Notebook},
+                  {3840, 2160, true, L"preview_notebook_4k.png", false, kRussian, Panel::Style::Notebook},
+                  {1920, 1080, false, L"preview_notebook_toast.png", false, kRussian, Panel::Style::Notebook}};
     D3DPRESENT_PARAMETERS present{};
     present.Windowed = TRUE;
     present.SwapEffect = D3DSWAPEFFECT_DISCARD;
@@ -167,6 +200,9 @@ int main() {
     }
 
     for (const auto& shot : kShots) {
+        if (shot.style == Panel::Style::Notebook && !notebook) {
+            continue;
+        }
         // As the game does on a resize; it fails if the overlay still holds anything.
         Overlay::Release();
         present.BackBufferWidth = shot.width;
@@ -177,6 +213,7 @@ int main() {
         Overlay::Scene scene;
         Speak(shot.language);
         scene.view.language = shot.language;
+        scene.view.style = shot.style;
         scene.open = shot.open;
         scene.view.progress.xp = XpAtLevel(shot.width == 1024 ? 4 : 9) + 300;
         auto& ranks = scene.view.progress.ranks;
@@ -210,7 +247,21 @@ int main() {
         device->SetViewport(&odd);
         device->SetRenderState(D3DRS_ZENABLE, TRUE);
         device->SetRenderState(D3DRS_SRCBLEND, D3DBLEND_DESTCOLOR);
+        const auto start = std::chrono::steady_clock::now();
         Overlay::Draw(device);
+        const std::chrono::duration<double, std::milli> took = std::chrono::steady_clock::now() - start;
+        std::printf("%ls: %.0f ms\n", shot.path, took.count());
+        if (shot.open) {  // another skill, as the mouse goes over them
+            scene.view.selected = (scene.view.selected + 1) % kSkillCount;
+            Overlay::Show(scene);
+            const auto again = std::chrono::steady_clock::now();
+            Overlay::Draw(device);
+            const std::chrono::duration<double, std::milli> next = std::chrono::steady_clock::now() - again;
+            std::printf("    the next skill: %.0f ms\n", next.count());
+            scene.view.selected = (scene.view.selected + kSkillCount - 1) % kSkillCount;
+            Overlay::Show(scene);
+            Overlay::Draw(device);
+        }
         Overlay::Draw(device);  // from the textures of the first
 
         // The device is as it was.

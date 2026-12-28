@@ -37,11 +37,12 @@ namespace {
     bool g_blurTried = false;  // since the screen was opened, or the device reset
     // The same picture out of the device's reach. After a reset the game's exposure starts anew and, with its
     // time stopped, never settles: a world taken then would be too bright.
-    Panel::Image g_world;
+    Image g_world;
     Gamma::Ramp g_ramp{};
     Gamma::Table g_undo{};
     std::vector<FeedLine> g_paintedFeed;
     float g_scale = 0.0f;
+    Panel::Style g_style = Panel::Style::Classic;
     Panel::View g_painted;
     int g_paintedToast = 0;
     Language g_paintedLanguage = kEnglish;
@@ -56,7 +57,7 @@ namespace {
     }
 
     // Default pool, dynamic: the managed pool does not exist on a 9Ex device, which a wrapper may give.
-    IDirect3DTexture9* Texture(IDirect3DDevice9* device, const Panel::Image& image) {
+    IDirect3DTexture9* Texture(IDirect3DDevice9* device, const Image& image) {
         IDirect3DTexture9* texture = nullptr;
         if (FAILED(device->CreateTexture(image.width, image.height, 1, D3DUSAGE_DYNAMIC, D3DFMT_A8R8G8B8,
                                          D3DPOOL_DEFAULT, &texture, nullptr))) {
@@ -75,7 +76,7 @@ namespace {
         return texture;
     }
 
-    IDirect3DTexture9* Upload(IDirect3DDevice9* device, Panel::Image image) {
+    IDirect3DTexture9* Upload(IDirect3DDevice9* device, Image image) {
         Gamma::Apply(image.pixels, g_undo);
         return Texture(device, image);
     }
@@ -285,12 +286,14 @@ namespace {
         const auto height = static_cast<float>(target.Height);
         const Panel::Fit fit(width, height);
         const float scale = std::min(fit.scale, kLargestScale);
-        if (scale != g_scale) {
+        const Panel::Style style = scene.view.style;
+        if (scale != g_scale || style != g_style) {
             Drop(g_panel);
             Drop(g_toast);
             Drop(g_cursor);
             Drop(g_feed);
             g_scale = scale;
+            g_style = style;
         }
         const auto place = [&](const Panel::Rect& at) {
             return Panel::Rect{std::round(fit.left + at.x * fit.scale), std::round(fit.top + at.y * fit.scale),
@@ -304,7 +307,7 @@ namespace {
                 g_painted = scene.view;
             }
             if (g_cursor == nullptr) {
-                g_cursor = Upload(device, Panel::PaintCursor(scale));
+                g_cursor = Upload(device, Panel::PaintCursor(style, scale));
             }
             if (g_blur != nullptr) {
                 device->SetRenderState(D3DRS_ALPHABLENDENABLE, FALSE);
@@ -313,7 +316,7 @@ namespace {
             }
             Quad(device, nullptr, {0, 0, width, height}, kDim);
             if (g_panel != nullptr) {
-                Quad(device, g_panel, place(Panel::kPanel), kPlain);
+                Quad(device, g_panel, place(Panel::PanelOf(style)), kPlain);
             }
             if (g_cursor != nullptr) {
                 const float size = std::ceil(Panel::kCursorSize * fit.scale);
@@ -325,7 +328,7 @@ namespace {
         if (!scene.feed.empty()) {
             if (g_feed == nullptr || g_paintedFeed != scene.feed) {
                 Drop(g_feed);
-                g_feed = Upload(device, Panel::PaintFeed(scene.feed, scale));
+                g_feed = Upload(device, Panel::PaintFeed(scene.feed, style, scale));
                 g_paintedFeed = scene.feed;
             }
             for (size_t i = 0; g_feed != nullptr && i < std::min(scene.feed.size(), scene.feedAlpha.size()); ++i) {
@@ -343,7 +346,7 @@ namespace {
             if (g_toast == nullptr || g_paintedToast != scene.toastLevel || g_paintedKey != scene.toastKey ||
                 g_paintedLanguage != scene.view.language) {
                 Drop(g_toast);
-                g_toast = Upload(device, Panel::PaintToast(scene.toastLevel, scene.toastKey, scale));
+                g_toast = Upload(device, Panel::PaintToast(scene.toastLevel, scene.toastKey, style, scale));
                 g_paintedToast = scene.toastLevel;
                 g_paintedKey = scene.toastKey;
                 g_paintedLanguage = scene.view.language;
@@ -367,6 +370,7 @@ void Draw(IDirect3DDevice9* device) {
         scene = g_scene;
     }
     if (!scene.open) {
+        Panel::Forget();
         Drop(g_blur);
         g_world = {};
         g_blurTried = false;

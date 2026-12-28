@@ -2,6 +2,7 @@
 // spend the points of new levels on skills.
 //
 // The hooks only note what happened; the experience is added once a frame, on the game thread.
+#include "art.h"
 #include "attribution.h"
 #include "body.h"
 #include "engine.h"
@@ -9,6 +10,7 @@
 #include "progress.h"
 #include "screen.h"
 #include "skills.h"
+#include "sound.h"
 #include "tally.h"
 #include "verbose.h"
 #include "words.h"
@@ -22,6 +24,8 @@
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
+#include <exception>
+#include <filesystem>
 #include <iterator>
 #include <mutex>
 #include <string>
@@ -587,7 +591,22 @@ namespace {
     void __cdecl OnLanguage(const FCSE_SettingValue* value, void*) {
         g_languageChoice = value->asChoice >= 0 && value->asChoice <= kLanguageCount ? static_cast<int>(value->asChoice) : 0;
     }
+    void __cdecl OnSounds(const FCSE_SettingValue* value, void*) { Sound::Enable(value->asCheckbox); }
+    void __cdecl OnLook(const FCSE_SettingValue* value, void*) { Screen::SetLook(value->asChoice); }
     void __cdecl OnKey(const FCSE_SettingValue* value, void*) { Screen::SetKey(value->asChoice); }
+
+    void LoadArt() {
+        wchar_t program[MAX_PATH]{};
+        const DWORD length = GetModuleFileNameW(nullptr, program, MAX_PATH);
+        bool loaded = false;
+        try {
+            loaded = length != 0 && length < MAX_PATH &&
+                     Art::Load(std::filesystem::path(program).parent_path().parent_path() / L"Data_Win32");
+        } catch (const std::exception& error) {
+            FCSE::Logf("reading the game's pictures: %s", error.what());
+        }
+        FCSE::Logf(loaded ? "the notebook's pictures are read" : "no pictures for the notebook: the classic screen instead");
+    }
 }
 
 extern "C" __declspec(dllexport) bool FCSE_Load(const FCSE_PluginAPI* api) {
@@ -599,11 +618,16 @@ extern "C" __declspec(dllexport) bool FCSE_Load(const FCSE_PluginAPI* api) {
         return false;
     }
 
+    // Now, while the game has not yet opened its archives.
+    LoadArt();
+
     static const FCSE_Setting settings[] = {
         {"Verbose log", FCSE_CHECKBOX(false), &OnVerbose, nullptr},
         {"Pop-up messages", FCSE_CHECKBOX(true), &OnPopups, nullptr},
         {"Skill screen key", FCSE_CHOICE(0), &OnKey, nullptr, Screen::kKeys, static_cast<uint32_t>(std::size(Screen::kKeys))},
-        {"Language", FCSE_CHOICE(0), &OnLanguage, nullptr, kLanguages, static_cast<uint32_t>(std::size(kLanguages))}};
+        {"Language", FCSE_CHOICE(0), &OnLanguage, nullptr, kLanguages, static_cast<uint32_t>(std::size(kLanguages))},
+        {"Skill screen sounds", FCSE_CHECKBOX(true), &OnSounds, nullptr},
+        {"Skill screen look", FCSE_CHOICE(0), &OnLook, nullptr, Screen::kLooks, static_cast<uint32_t>(std::size(Screen::kLooks))}};
     api->RegisterSettings("SkillTree", settings, std::size(settings));
 
     if (!Hook("frame", Engine::Update, &UpdateDetour, &g_originalUpdate)) {

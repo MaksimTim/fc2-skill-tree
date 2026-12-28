@@ -85,7 +85,7 @@ Effects EffectsOf(const Progress& progress) {
     e.secondWind = rank(kSecondWind) > 0;
     e.staminaDrain = 1.0f - 0.15f * rank(kStamina);
     e.staminaGain = 1.0f + 0.25f * rank(kRest);
-    e.jump = 1.0f + 0.15f * rank(kJump);
+    e.jump = 1.0f + 0.20f * rank(kJump);
     e.killStamina = 0.15f * rank(kAdrenaline);
     e.headshotRefill = 0.5f * rank(kColdBlood);
     e.macheteBars = ClampRank(kButcher, progress.ranks[kButcher]);

@@ -24,7 +24,7 @@ namespace {
         {L"First: {}", L"Сначала: {}"},  // First
         {L"Available from level {}", L"Доступно с {} уровня"},  // Available
         {L"No skill points", L"Нет очков навыков"},  // NoPoints
-        {L"Mouse or arrows: choose    Enter: learn    Esc: close", L"Мышь или стрелки: выбор    Enter: изучить    Esc: закрыть"},  // Keys
+        {L"Click or arrows: choose    Enter: learn    Esc: close", L"Клик или стрелки: выбор    Enter: изучить    Esc: закрыть"},  // Keys
         {L"New level: {}", L"Новый уровень: {}"},  // NewLevel
         {L"Skills: press {}", L"Навыки: клавиша {}"},  // OpenWith
         {L"Kill", L"Убийство"},  // Kill
@@ -86,7 +86,7 @@ namespace {
              {L"Damage on the run −20%", L"Damage on the run −35%"}},
             {kJump, L"High Jump",
              L"You jump higher.",
-             {L"Jump 15% higher", L"Jump 30% higher"}},
+             {L"Jump 20% higher", L"Jump 40% higher"}},
             {kLanding, L"Soft Landing",
              L"Falls hurt you less.",
              {L"Fall damage −30%", L"Fall damage −60%"}},
@@ -154,7 +154,7 @@ namespace {
              {L"Урон на бегу −20%", L"Урон на бегу −35%"}},
             {kJump, L"Прыгучесть",
              L"Вы прыгаете выше.",
-             {L"Прыжок выше на 15%", L"Прыжок выше на 30%"}},
+             {L"Прыжок выше на 20%", L"Прыжок выше на 40%"}},
             {kLanding, L"Мягкое приземление",
              L"Падения ранят вас слабее.",
              {L"Урон от падений −30%", L"Урон от падений −60%"}},
