@@ -1,7 +1,7 @@
 1.2.0
-- New skill, Silent Kill, at the end of the stealth branch (after Shadow, level 10): the machete kills an enemy who is not fighting yet with one blow, and the squad is not alerted all at once. The others join the fight only when they notice you themselves, hear a shot or get hurt.
-- Stealth: enemies also hear your steps from 5 / 3 / 1 m instead of 7. Lower visibility now starts working at 3 m and works fully from 15 m (was 5 and 30 m).
-- Shadow: you move 20 / 40% faster while crouched.
-- Shadow: 15 / 30% harder to notice while crouched instead of 10 / 20%. Crouched steps are half as loud / silent, and a calm enemy who looks straight at you takes 1 / 2 seconds longer to recognise you.
-- The notebook now has the pause menu's own background behind it: drifting smoke and the scratched photo frame instead of the blur.
-- Works with existing saves: what you have learned stays.
+New skill, Silent Kill, at the end of the stealth branch (after Shadow, level 10): a stealth kill with any weapon does not rouse the whole squad. The others join the fight only when they notice you themselves, hear a shot or get hurt. The machete kills an enemy who is not fighting yet with one blow.
+Stealth: enemies also hear your steps from 5 / 3 / 1 m instead of 7. Lower visibility now starts working at 3 m and works fully from 15 m (was 5 and 30 m).
+Shadow: you move 20 / 40% faster while crouched.
+Shadow: 15 / 30% harder to notice while crouched instead of 10 / 20%. Crouched steps are half as loud / silent, and a calm enemy who looks straight at you takes 1 / 2 seconds longer to recognise you.
+The notebook now has the pause menu's own background behind it: drifting smoke and the scratched photo frame instead of the blur.
+Works with existing saves: what you have learned stays.

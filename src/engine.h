@@ -64,7 +64,9 @@ bool IsHeadshot(const void* stim);
 int StimType(const void* stim);
 inline constexpr int kCrush = 4;
 inline constexpr int kBurn = 7;
-inline constexpr int kBang = 1;  // a shot or a blast, as soldiers hear it
+inline constexpr int kBang = 1;  // a shot or a blast, as soldiers hear it; and a running engine
+// The details of an engine's noise: of the player's car, and of the soldiers' own. Seen in the logs, names unknown.
+inline constexpr bool IsEngineNoise(uint32_t detail) { return detail == 0x77221323 || detail == 0x6D0597A3; }
 // The detail of a machete's cut.
 inline constexpr uint32_t kMachete = 0x5BEA92E0;
 // The detail of the sound of the player's steps.

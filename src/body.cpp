@@ -321,7 +321,8 @@ namespace {
                     return;
                 }
                 Alarm::Heard(agent, stim);
-                if (Engine::StimType(stim) == Engine::kBang) {
+                // A car going by tells him nothing of the player.
+                if (Engine::StimType(stim) == Engine::kBang && !Engine::IsEngineNoise(Engine::StimDetail(stim))) {
                     Orders::Learnt(agent);
                 }
             }

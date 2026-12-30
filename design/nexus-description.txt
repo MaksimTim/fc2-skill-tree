@@ -45,7 +45,7 @@ There are [b][color=#00ffff]23 skills with 47 ranks[/color][/b] in four branches
 [*][b]Pathfinder[/b]: you get 25 / 50% more experience for guard posts, safe houses and diamond cases.[/*]
 [*][b]Stealth[/b]: outside a fight you are 10 / 20 / 30% harder to notice from afar, and enemies hear your steps from 5 / 3 / 1 m instead of 7. Visibility does not change up close.[/*]
 [*][b]Shadow[/b]: while crouched you move 20 / 40% faster, are another 15 / 30% harder to notice, your steps are half as loud / silent, and a calm enemy who looks straight at you takes 1 / 2 seconds longer to recognise you.[/*]
-[*][b]Silent Kill[/b]: the machete kills an enemy who is not fighting yet with one blow, and the squad is not alerted all at once. The others join the fight only when they notice you themselves, hear a shot or get hurt. Needs level 10.[/*]
+[*][b]Silent Kill[/b]: a stealth kill with any weapon does not rouse the whole squad. The others join the fight only when they notice you themselves, hear a shot or get hurt. The machete kills an enemy who is not fighting yet with one blow. Needs level 10.[/*]
 [*][b]Luck[/b]: a diamond case has a 30 / 60% chance to hold 1 or 2 more diamonds.[/*]
 [/list]
 [color=#e69138][size=4][b]Experience[/b][/size][/color]
