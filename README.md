@@ -1,129 +1,148 @@
-# Skill Tree для Far Cry 2
+# Skill Tree for Far Cry 2
 
-Плагин FCSE: опыт за действия в игре, уровни и дерево умений на отдельном экране.
+**[⬇ Download the mod from the Releases page](https://github.com/MaksimTim/fc2-skill-tree/releases)**
 
-**Этап 1, опыт:** начисляется, хранится в сейве и пишется в `bin\fcse.log`. В игре проверены убийства и
-открытие убежища (24.12.2026).
+An [FCSE](https://www.nexusmods.com/farcry2/mods/368) plugin that adds experience, levels and a skill tree on its own screen:
+23 skills with 47 ranks in four branches.
 
-**Этап 2, экран и дерево из 23 умений:** первые 17 и экран проверены в игре 25.12.2026. «Иммунитет», «Пловец», «Кураж»,
-«Удача» и «Оружейник» проверены в игре 25.12.2026.
+## Requirements
 
-## Экран навыков
+FCSE 1.5.0 or later (which needs Far Cry 2 patch 1.03).
 
-Открывается клавишей K (меняется в Mod Configuration Menu: «Skill screen key»), мир на это время стоит.
-Клик или стрелки выбирают умение, Enter или кнопка изучает, Esc закрывает. Каждый уровень после первого
-даёт одно очко, каждый ранг стоит одно. Второй ранг доступен с 5 уровня, третий с 10. Изученное хранится в сейве, отмены пока нет.
+The mod was tested on the GOG version. It is built to support the Steam and Ubisoft Connect version too, but has not been tested there.
 
-### Вид экрана
+## Installing
 
-Настройка «Skill screen look»: Notebook (блокнот из меню паузы, по умолчанию) или Classic (прежняя тёмная панель). Она же меняет
-вид всплывающих сообщений. Текстуры блокнота мод не содержит: при запуске он читает их из `Data_Win32\patch.dat` и `common.dat`
-игрока (`src/gamefiles.cpp`, список в `src/art.cpp`). Если не вышло, остаётся Classic, об этом есть строка в `fcse.log`.
+1. Install FCSE.
+2. Download `SkillTree-<version>.zip` from the [Releases page](https://github.com/MaksimTim/fc2-skill-tree/releases).
+3. In JackAll, open the Mods tab, click **Import mod**, choose the zip and click **Deploy mods**.
+4. Start the game with **FCSE.exe**.
 
-За блокнотом тот же фон, что в меню паузы: медленный дым, затемнение и рамка старой фотоплёнки, без размытия (`PauseBackdrop` в `src/overlay.cpp`,
-числа взяты из `common.mgb` игры). Блокнот поэтому на 7 % меньше, чем поместилось бы в окно. У Classic фон прежний, размытый.
+To install by hand instead, unpack the zip into `Far Cry 2\bin`. Use only one of the two ways, or the mod may load twice.
 
-### Звуки
+## The skill screen
 
-Экран звучит звуками меню самой игры (`src/sound.h`): страница блокнота при открытии и закрытии, щелчок при выборе навыка, подтверждение
-при изучении. Отключаются настройкой «Skill screen sounds».
+Press K to open it (change the key in the Mod Configuration Menu: "Skill screen key"). The game pauses while it is open.
+Click a skill or use the arrow keys to choose it, press Enter or the button to learn it, and Esc to close the screen. Every level after the first
+gives one point, and every rank costs one. Second ranks open at level 5, third ranks at level 10. What you have learned is stored in the savegame.
+Points cannot be taken back yet.
 
-## Язык
+### Look
 
-Настройка «Language» в Mod Configuration Menu: Auto (язык игры из `bin\FC2Init.ini`; русский, для остальных английский), English, Russian.
-Все тексты лежат в `src/words.cpp`; как добавить язык, написано в начале `src/words.h`.
+The "Skill screen look" setting: Notebook (the pause menu notebook, the default) or Classic (the older dark panel). It also changes
+the look of the pop-up messages. The mod does not contain the notebook textures: at startup it reads them from the player's own
+`Data_Win32\patch.dat` and `common.dat` (`src/gamefiles.cpp`, listed in `src/art.cpp`). If that fails, the mod uses Classic and says so in `fcse.log`.
 
-## Новый навык и старые сохранения
+Behind the notebook is the pause menu's own background: slow smoke, darkening and an old film frame, without blur (`PauseBackdrop` in `src/overlay.cpp`,
+with numbers taken from the game's `common.mgb`). This is why the notebook is 7% smaller than would fit in the window. Classic keeps its blurred background.
 
-Навыки хранятся в сейве по имени (`SkillTree.Vitality`), а не по месту в дереве. Поэтому новый навык можно ставить куда угодно:
-изученное остаётся и действует. Если он встал перед изученным, дальнейшие ранги того откроются после первого ранга нового.
-Нельзя переименовывать ключи. Ранги удалённого навыка возвращаются очками.
+### Sounds
 
-## Опыт
+The screen uses the game's own menu sounds (`src/sound.h`): a notebook page when it opens and closes, a click when you choose a skill, and a confirmation
+when you learn one. The "Skill screen sounds" setting turns them off.
 
-| Действие | Опыт | Откуда берётся |
+## Language
+
+The "Language" setting in the Mod Configuration Menu: Auto (follows the game's language in `bin\FC2Init.ini`: Russian for Russian, English for all others), English or Russian.
+All texts are in `src/words.cpp`. The top of `src/words.h` explains how to add a language.
+
+## Experience
+
+| Action | Experience | Where it comes from |
 |---|---|---|
-| Убийство (и машиной за рулём) / в голову или мачете | 10 / 15 | `CFCXCountersComponentAI::DamageHealth` |
-| Машина с врагами | 40 + убийства | здоровье машины упало до 0 после попаданий игрока, и в ней погиб солдат |
-| Кейс с алмазами | 50 | `PushDiamondPicked`; алмазы за задания сюда не входят |
-| Разведка аванпоста | 75 | `PushPGPUnlocked`; только если счётчик игры «N/57» вырос. Разведка = отметить припасы в монокль или воспользоваться ими; зачистка охраны опыта не даёт |
-| Открытие убежища | 60 | `UnlockSafeHouse`, пока убежище закрыто |
-| Сюжет / фракция / напарник | 400 / 300 / 200 | `MissionCompleted`, вид задания по его id |
-| Заказ, конвой, подполье | 150 | то же |
-| Срыв плана / прочее | 100 / 50 | то же |
-| Просьба напарника (в баре) | 100 | `SetSidequestMissionState`, ветка успеха |
+| Kill (also by running over) / headshot or machete kill | 10 / 15 | `CFCXCountersComponentAI::DamageHealth` |
+| Vehicle with enemies in it | 40 + the kills | the vehicle's health fell to 0 after the player's hits, and a soldier died in it |
+| Diamond case | 50 | `PushDiamondPicked`; diamonds paid for missions do not count |
+| Guard post scouted | 75 | `PushPGPUnlocked`; only if the game's "N/57" counter went up. Scouting means marking the supplies with the monocular or using them; killing the guards gives nothing |
+| Safe house opened | 60 | `UnlockSafeHouse`, while the safe house is locked |
+| Story / faction / buddy mission | 400 / 300 / 200 | `MissionCompleted`, mission type by its id |
+| Assassination, convoy, Underground mission | 150 | same |
+| Subverted plan / other | 100 / 50 | same |
+| Buddy's favor (from the bar) | 100 | `SetSidequestMissionState`, the success branch |
 
-С уровня n на следующий нужно 400 + 60·n опыта, максимум 40 (39 очков при 47 рангах; всего нужно 62 400). Числа лежат в `src/progress.h` и `.cpp`.
+Going from level n to the next takes 400 + 60·n experience. The top level is 40 (39 points for 47 ranks; 62,400 experience in all).
+The numbers are in `src/progress.h` and `.cpp`.
 
-О каждом получении опыта сообщает строка у правого края экрана («+15 Убийство в голову»), она гаснет через 4 секунды;
-повторы подряд складываются. Все всплывающие сообщения мода (опыт, новый уровень, «Удача»,
-«Второе дыхание») отключаются в Mod Configuration Menu: «Pop-up messages». Опыт и очки идут как обычно, экран навыков открывается.
+Only mercenaries of the two factions and assassination targets give experience for kills. Buddies, the Underground, civilians and dealers do not.
 
-## Здоровье: как устроено и что прокачивать
+Each gain is shown in a line at the right edge of the screen, which fades after 4 seconds; repeats in a row are added up.
+The "Pop-up messages" setting turns off all of the mod's messages (experience, new level, Luck, Second Wind).
+Experience and points are still earned, and the skill screen still opens.
 
-Шприц лечит до максимума, а не на фиксированное число (`ProcessHeal`, проверено в коде GOG-версии).
-Полоска всегда поделена на 5 частей. Поэтому максимум здоровья не трогаем:
+## Skills
 
-| Умение | Что делает | После чего |
+A skill opens after the first rank of the one before it. The skills do not repeat the upgrades that the game sells for diamonds.
+
+| Skill | What it does | Comes after |
 |---|---|---|
-| Живучесть | любой урон −8 / −16 % | |
-| Быстрое восстановление | текущее деление начинает заполняться через 3 с, а не через 5 | Живучесть |
-| Полевой хирург | после извлечения пули остаётся 3 / 4 деления, а не 2 | Быстрое восстановление |
-| Второе дыхание | смертельный удар оставляет одно деление, раз в 10 минут; с 10 уровня | Полевой хирург |
-| Огнестойкость | урон от огня −20 / −40 / −60 % | Живучесть |
-| Взрывоустойчивость | урон от взрывов −15 / −30 % | Огнестойкость |
-| Иммунитет | приступы малярии реже на 25 / 50 % | Взрывоустойчивость |
-| Выносливость | расход сил −15 / −30 / −45 % | |
-| Быстрый отдых | силы возвращаются на 25 / 50 % быстрее | Выносливость |
-| Движущаяся мишень | урон в спринте и подкате −20 / −35 % | Быстрый отдых |
-| Прыгучесть | прыжок выше на 20 / 40 % | Выносливость |
-| Мягкое приземление | урон от падений −30 / −60 % | Прыгучесть |
-| Пловец | плавание быстрее на 15 / 30 % (вверх и вниз скорость прежняя) | Мягкое приземление |
-| Адреналин | убийство возвращает 15 / 30 / 45 % сил | |
-| Хладнокровие | убийство в голову восполняет текущее неполное деление: половину недостающего / целиком | Адреналин |
-| Оружейник | износ оружия от выстрела −20 / −40 % (складывается с руководствами по ремонту из магазина) | Хладнокровие |
-| Кураж | 2 секунды после убийства мачете урон −20 / −40 %, кроме падений | Адреналин |
-| Мясник | убийство мачете возвращает 1 / 2 деления | Кураж |
-| Следопыт | опыт за аванпосты, убежища и кейсы +25 / +50 % | |
-| Незаметность | вне боя заметность −10 / −20 / −30 %; ближе 3 м не действует, полностью с 15 м. Шаги слышны с 5 / 3 / 1 м вместо 7. | Следопыт |
-| Тень | в приседе скорость +20 / +40 % (2,5 → 3 / 3,5 м/с), заметность ещё −15 / −30 %; шаги вдвое тише / бесшумны; спокойный враг, глядя в упор, узнаёт на 1 / 2 с позже | Незаметность |
-| Скрытное убийство | мачете убивает врага не в бою с одного удара и никого не оставляет раненым; по приказу отряда враг лишь настораживается, пока сам не разглядит игрока, не услышит выстрел или не будет ранен; с 10 уровня | Тень |
-| Удача | в кейсе с алмазами с шансом 30 / 60 % ещё 1–2 алмаза; загрузка сохранения попытку не меняет | Следопыт |
+| **Survival** | | |
+| Toughness | all damage −8 / −16% | |
+| Quick Recovery | a partly lost health bar starts refilling after 3 s instead of 5 | Toughness |
+| Field Surgeon | pulling out a bullet leaves 3 / 4 health bars instead of 2 | Quick Recovery |
+| Second Wind | a deadly hit leaves one health bar, once in 10 minutes; needs level 10 | Field Surgeon |
+| Fire Resistance | fire damage −20 / −40 / −60% | Toughness |
+| Blast Resistance | explosion damage −15 / −30% | Fire Resistance |
+| Immunity | malaria attacks are 25 / 50% rarer | Blast Resistance |
+| **Movement** | | |
+| Endurance | stamina use −15 / −30 / −45% | |
+| Quick Rest | stamina comes back 25 / 50% faster | Endurance |
+| Moving Target | damage while sprinting or sliding −20 / −35% | Quick Rest |
+| High Jump | jumps are 20 / 40% higher | Endurance |
+| Soft Landing | fall damage −30 / −60% | High Jump |
+| Swimmer | swimming is 15 / 30% faster (not up and down) | Soft Landing |
+| **Combat** | | |
+| Adrenaline | a kill gives back 15 / 30 / 45% of stamina | |
+| Cold Blood | a headshot kill refills half / all of the current partly lost health bar | Adrenaline |
+| Gunsmith | weapon wear per shot −20 / −40% (adds to the repair manuals from the shop) | Cold Blood |
+| Fury | damage −20 / −40% for 2 seconds after a machete kill, except from falls | Adrenaline |
+| Butcher | a machete kill gives back 1 / 2 health bars | Fury |
+| **Scouting** | | |
+| Pathfinder | experience for guard posts, safe houses and diamond cases +25 / +50% | |
+| Stealth | outside a fight, visibility −10 / −20 / −30%; no effect closer than 3 m, full effect from 15 m. Steps are heard from 5 / 3 / 1 m instead of 7 | Pathfinder |
+| Shadow | while crouched: speed +20 / +40% (2.5 → 3 / 3.5 m/s), visibility another −15 / −30%, steps half as loud / silent; a calm enemy who looks straight at you takes 1 / 2 s longer to recognise you | Stealth |
+| Silent Kill | a stealth kill with any weapon does not rouse the whole squad: the squad's order only alerts the others until they notice the player themselves, hear a shot or get hurt. The machete kills an enemy who is not fighting yet with one blow and leaves nobody wounded; needs level 10 | Shadow |
+| Luck | a diamond case has a 30 / 60% chance to hold 1–2 more diamonds; reloading a save does not change the result | Pathfinder |
 
-Навыки не повторяют улучшения, которые в игре покупают за алмазы.
+The maximum health is left alone on purpose: the syringe heals to the maximum rather than by a fixed amount (`ProcessHeal`, checked in the code of the GOG version),
+and the health bar is always split into 5 parts.
 
-Умение открывается после первого ранга предыдущего. Значения игры
-меняются только на время работы её функции, поэтому без плагина сейв ведёт себя как обычно.
+The game's values are changed only while its own function runs, so a save behaves as usual without the plugin.
 
-## Сборка
+### New skills and old saves
 
-`build.cmd` собирает `build\skilltree.dll` и запускает тесты. Нужны Visual Studio Build Tools (C++, CMake).
-Тест `skilltree_preview` рисует экран на настоящем Direct3D 9 и сохраняет `build\preview_*.png`.
-Вид блокнота он проверяет, если есть установленная игра: путь задаёт переменная CMake `FARCRY2_DATA`.
+Skills are stored in the save by name (`SkillTree.Vitality`), not by their place in the tree. A new skill can therefore go anywhere:
+what was learned stays and works. If the new skill lands before a learned one, further ranks of the learned one open after the first rank of the new one.
+The keys must not be renamed. Ranks of a removed skill come back as points.
 
-## Проверка в игре
+## Building
 
-Скопировать `build\skilltree.dll` в `bin\plugins\`, запустить `FCSE.exe`, затем смотреть строки
-`[skilltree]` в `bin\fcse.log`:
+`build.cmd` builds `build\skilltree.dll` and runs the tests. It needs Visual Studio Build Tools (C++, CMake).
+The `skilltree_preview` test draws the screen on a real Direct3D 9 device and saves `build\preview_*.png`.
+It checks the notebook look if the game is installed: the CMake variable `FARCRY2_DATA` sets the path.
 
-1. убийство обычное, в голову, взрывом, огнём, мачете; добивание раненого;
-2. машина с врагами: расстрелять и взорвать;
-3. кейс с алмазами; аванпост; убежище; любое задание;
-4. сохраниться, выйти, загрузиться: опыт в строке `player entity` должен совпасть;
-5. загрузить старый сейв: опыт должен стать прежним;
-6. переход на вторую карту: сохранился ли опыт;
-7. экран: открыть на ходу с зажатой W, закрыть по Esc (меню паузы открыться не должно, W не должна залипнуть),
-   свернуть игру с открытым экраном и вернуться;
-8. открыть экран раненым, с неполным делением: здоровье после закрытия должно быть прежним;
-9. изучить умение, сохраниться и загрузиться: в строке `player entity` должны быть те же ранги.
+## Testing in the game
 
-Опыт дают только за наёмников обеих фракций и цели заказных убийств: за напарников, подполье, мирных и торговцев
-его нет. Сторона убитого пишется в лог (`army`: 0 и 1 фракции, 2 напарники и подполье, 3 мирные).
+Copy `build\skilltree.dll` over the installed one in `bin\plugins\skilltree\`, start `FCSE.exe`, then watch the
+`[skilltree]` lines in `bin\fcse.log`:
 
-## Благодарности
+1. kills: ordinary, headshot, explosion, fire, machete; finishing off a wounded enemy;
+2. a vehicle with enemies: shoot it up and blow it up;
+3. a diamond case, a guard post, a safe house, any mission;
+4. save, quit and load: the experience in the `player entity` line must match;
+5. load an older save: the experience must go back to what it was;
+6. travel to the second map: is the experience kept;
+7. the screen: open it while moving with W held, close it with Esc (the pause menu must not open and W must not stick),
+   minimise the game with the screen open and come back;
+8. open the screen while wounded, with a partly lost bar: health must be the same after closing;
+9. learn a skill, save and load: the `player entity` line must show the same ranks.
 
-Шрифт заголовков Rubik Distressed (The Rubik Filtered Project Authors), SIL Open Font License, лежит в `third_party/rubik-distressed`
-(оставлены латиница и кириллица).
+The log also shows the side of the person killed (`army`: 0 and 1 are the factions, 2 buddies and the Underground, 3 civilians).
 
-`third_party/fcse` is from Far Cry 2 Modding by Bálint Juhász — https://github.com/jbebe/farcry-sdk
-(его лицензия лежит рядом). Адреса и смещения движка взяты из документации того же проекта.
+## Credits
+
+Contains code from Far Cry 2 Modding by Bálint Juhász — https://github.com/jbebe/farcry-sdk
+
+`third_party/fcse` comes from that project (its license is in the same folder). The engine's addresses and offsets are taken from its documentation.
+
+Heading font: Rubik Distressed by The Rubik Filtered Project Authors, SIL Open Font License, in `third_party/rubik-distressed`
+(only Latin and Cyrillic are kept).
