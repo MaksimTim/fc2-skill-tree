@@ -1,5 +1,6 @@
 #include "overlay.h"
 
+#include "art.h"
 #include "gamma.h"
 
 #include <d3d9.h>
@@ -23,6 +24,23 @@ namespace {
     static_assert(std::size(kBlurSteps) % 2 == 0);
     constexpr DWORD kPlain = 0xFFFFFFFF;
 
+    // What the pause menu has behind its notebook, as its layout (common.mgb) gives it. Its space is 960 x 720
+    // in the middle of the window: smoke drifting up, one layer of it down, then a shade darker to the bottom.
+    constexpr float kMenuWidth = 960.0f;
+    constexpr float kMenuHeight = 720.0f;
+    constexpr Panel::Rect kSmokeArea{-248, -168, 1536, 1024};
+    constexpr uint64_t kSmokeLoopMs = 15'000;
+    constexpr struct {
+        float across, down;  // times the picture is repeated over the area
+        float shift;
+        float loops;         // pictures it moves up by in a loop: whole ones, or it would jump
+        DWORD alpha;
+    } kSmokeLayers[] = {{6, 4, 0.5f, 1, 0x32}, {4, 4, 0, 2, 0x32}, {4, 2, 0, 3, 0x0A}, {3, 2, 0, -1, 0x32}};
+    constexpr float kShadeTop = -63.0f;
+    constexpr float kShadeBottom = 777.0f;
+    constexpr float kShadeTopAlpha = 100.0f;
+    constexpr float kShadeBottomAlpha = 200.0f;
+
     std::mutex g_lock;
     Scene g_scene;
 
@@ -35,6 +53,9 @@ namespace {
     IDirect3DTexture9* g_feed = nullptr;
     IDirect3DTexture9* g_blur = nullptr;
     bool g_blurTried = false;  // since the screen was opened, or the device reset
+    bool g_worldKept = false;  // g_blur was taken before a reset
+    IDirect3DTexture9* g_smoke = nullptr;
+    IDirect3DTexture9* g_frame = nullptr;
     // The same picture out of the device's reach. After a reset the game's exposure starts anew and, with its
     // time stopped, never settles: a world taken then would be too bright.
     Image g_world;
@@ -81,8 +102,9 @@ namespace {
         return Texture(device, image);
     }
 
-    void Quad(IDirect3DDevice9* device, IDirect3DTexture9* texture, const Panel::Rect& at, DWORD color,
-              const Panel::Rect& part = {0, 0, 1, 1}) {
+    // From one colour at the top to another at the bottom.
+    void Quad(IDirect3DDevice9* device, IDirect3DTexture9* texture, const Panel::Rect& at, DWORD color, DWORD below,
+              const Panel::Rect& part) {
         struct Vertex {
             float x, y, z, rhw;
             DWORD color;
@@ -95,13 +117,18 @@ namespace {
         const float bottom = top + at.height;
         const Vertex corners[] = {{left, top, 0, 1, color, part.x, part.y},
                                   {right, top, 0, 1, color, part.x + part.width, part.y},
-                                  {left, bottom, 0, 1, color, part.x, part.y + part.height},
-                                  {right, bottom, 0, 1, color, part.x + part.width, part.y + part.height}};
+                                  {left, bottom, 0, 1, below, part.x, part.y + part.height},
+                                  {right, bottom, 0, 1, below, part.x + part.width, part.y + part.height}};
         const DWORD blend = texture != nullptr ? D3DTOP_MODULATE : D3DTOP_SELECTARG2;
         device->SetTexture(0, texture);
         device->SetTextureStageState(0, D3DTSS_COLOROP, blend);
         device->SetTextureStageState(0, D3DTSS_ALPHAOP, blend);
         device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, corners, sizeof(Vertex));
+    }
+
+    void Quad(IDirect3DDevice9* device, IDirect3DTexture9* texture, const Panel::Rect& at, DWORD color,
+              const Panel::Rect& part = {0, 0, 1, 1}) {
+        Quad(device, texture, at, color, color, part);
     }
 
     void Prepare(IDirect3DDevice9* device, const D3DSURFACE_DESC& target) {
@@ -281,12 +308,55 @@ namespace {
         }
     }
 
+    // Straight from the game's files, with no gamma undone: the pause menu draws them so.
+    void PauseBackdrop(IDirect3DDevice9* device, float width, float height) {
+        if (g_smoke == nullptr) {
+            g_smoke = Texture(device, Art::Of(Art::kSmoke));
+        }
+        if (g_frame == nullptr) {
+            g_frame = Texture(device, Art::Of(Art::kFrame));
+        }
+        const Panel::Rect window{0, 0, width, height};
+        // The window in the menu's space, however wide it is.
+        const float wide = kMenuHeight * width / height;
+        const float left = (kMenuWidth - wide) / 2;
+        if (g_smoke != nullptr) {
+            const float moved = static_cast<float>(GetTickCount64() % kSmokeLoopMs) / static_cast<float>(kSmokeLoopMs);
+            device->SetSamplerState(0, D3DSAMP_ADDRESSU, D3DTADDRESS_WRAP);
+            device->SetSamplerState(0, D3DSAMP_ADDRESSV, D3DTADDRESS_WRAP);
+            for (const auto& layer : kSmokeLayers) {
+                const float u = layer.across / kSmokeArea.width;
+                const float v = layer.down / kSmokeArea.height;
+                Quad(device, g_smoke, window, layer.alpha * 0x01010101u,
+                     {(left - kSmokeArea.x) * u + layer.shift, -kSmokeArea.y * v + layer.loops * moved, wide * u,
+                      kMenuHeight * v});
+            }
+            device->SetSamplerState(0, D3DSAMP_ADDRESSU, D3DTADDRESS_CLAMP);
+            device->SetSamplerState(0, D3DSAMP_ADDRESSV, D3DTADDRESS_CLAMP);
+        }
+        const auto shade = [](float y) {
+            const float share = (y - kShadeTop) / (kShadeBottom - kShadeTop);
+            return static_cast<DWORD>(kShadeTopAlpha + (kShadeBottomAlpha - kShadeTopAlpha) * share) << 24;
+        };
+        Quad(device, nullptr, window, shade(0.0f), shade(kMenuHeight), {0, 0, 1, 1});
+        if (g_frame != nullptr) {
+            // The scratched frame of an old photograph, stretched to the window with its dark edges in sight.
+            // Twice the product of the two: its grey leaves things as they are.
+            device->SetRenderState(D3DRS_SRCBLEND, D3DBLEND_DESTCOLOR);
+            device->SetRenderState(D3DRS_DESTBLEND, D3DBLEND_SRCCOLOR);
+            Quad(device, g_frame, window, kPlain);
+            device->SetRenderState(D3DRS_SRCBLEND, D3DBLEND_ONE);
+            device->SetRenderState(D3DRS_DESTBLEND, D3DBLEND_INVSRCALPHA);
+        }
+    }
+
     void Compose(IDirect3DDevice9* device, const Scene& scene, const D3DSURFACE_DESC& target) {
         const auto width = static_cast<float>(target.Width);
         const auto height = static_cast<float>(target.Height);
-        const Panel::Fit fit(width, height);
-        const float scale = std::min(fit.scale, kLargestScale);
         const Panel::Style style = scene.view.style;
+        const bool notebook = scene.open && style == Panel::Style::Notebook;
+        const Panel::Fit fit(width, height, notebook);
+        const float scale = std::min(fit.scale, kLargestScale);
         if (scale != g_scale || style != g_style) {
             Drop(g_panel);
             Drop(g_toast);
@@ -309,12 +379,17 @@ namespace {
             if (g_cursor == nullptr) {
                 g_cursor = Upload(device, Panel::PaintCursor(style, scale));
             }
-            if (g_blur != nullptr) {
+            // The pause menu blurs nothing, but a world after a reset is not fit to be seen.
+            if (g_blur != nullptr && (!notebook || g_worldKept)) {
                 device->SetRenderState(D3DRS_ALPHABLENDENABLE, FALSE);
                 Quad(device, g_blur, {0, 0, width, height}, kPlain);
                 device->SetRenderState(D3DRS_ALPHABLENDENABLE, TRUE);
             }
-            Quad(device, nullptr, {0, 0, width, height}, kDim);
+            if (notebook) {
+                PauseBackdrop(device, width, height);
+            } else {
+                Quad(device, nullptr, {0, 0, width, height}, kDim);
+            }
             if (g_panel != nullptr) {
                 Quad(device, g_panel, place(Panel::PanelOf(style)), kPlain);
             }
@@ -372,8 +447,11 @@ void Draw(IDirect3DDevice9* device) {
     if (!scene.open) {
         Panel::Forget();
         Drop(g_blur);
+        Drop(g_smoke);
+        Drop(g_frame);
         g_world = {};
         g_blurTried = false;
+        g_worldKept = false;
     }
     if (device == nullptr || (!scene.open && scene.toastLevel == 0 && scene.feed.empty())) {
         return;
@@ -401,6 +479,7 @@ void Draw(IDirect3DDevice9* device) {
             g_blurTried = true;
             if (!g_world.pixels.empty()) {
                 g_blur = Texture(device, g_world);
+                g_worldKept = true;
             } else {
                 Blur(device, back, size);
                 KeepBlur(device);
@@ -429,6 +508,8 @@ void Release() {
     Drop(g_cursor);
     Drop(g_feed);
     Drop(g_blur);
+    Drop(g_smoke);
+    Drop(g_frame);
     g_blurTried = false;
     g_device = nullptr;
 }

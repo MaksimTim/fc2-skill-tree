@@ -183,6 +183,7 @@ int main(int argc, char** argv) {
                   {1920, 1080, true, L"preview_notebook_english.png", false, kEnglish, Panel::Style::Notebook},
                   {1024, 768, true, L"preview_notebook_4x3.png", false, kRussian, Panel::Style::Notebook},
                   {3840, 2160, true, L"preview_notebook_4k.png", false, kRussian, Panel::Style::Notebook},
+                  {3440, 1440, true, L"preview_notebook_wide.png", false, kRussian, Panel::Style::Notebook},
                   {1920, 1080, false, L"preview_notebook_toast.png", false, kRussian, Panel::Style::Notebook},
                   {1920, 1080, false, L"preview_notebook_toast_english.png", false, kEnglish, Panel::Style::Notebook}};
     D3DPRESENT_PARAMETERS present{};
@@ -283,9 +284,10 @@ int main(int argc, char** argv) {
 
         std::vector<uint32_t> pixels = Read(device, shot.width, shot.height);
         const uint32_t corner = pixels[0] & 0xFFFFFF;
+        const bool blurred = shot.open && shot.style == Panel::Style::Classic;
         CHECK(shot.open ? (corner >> 16) < 0x70 && corner != 0 : corner == 0x708090);
         // No block's edge is left: neighbours along the top are all but alike.
-        for (int x = 1; shot.open && x < shot.width; ++x) {
+        for (int x = 1; blurred && x < shot.width; ++x) {
             CHECK(std::abs(static_cast<int>(pixels[x] >> 8 & 0xFF) - static_cast<int>(pixels[x - 1] >> 8 & 0xFF)) <= 3);
         }
         CHECK((pixels[pixels.size() / 2 + shot.width / 2] & 0xFFFFFF) != corner || !shot.open);

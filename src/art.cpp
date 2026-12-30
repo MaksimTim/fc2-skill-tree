@@ -10,7 +10,8 @@ namespace {
         "ui/textures/common/postit.xbt",        "ui/textures/common/clip.xbt",
         "ui/textures/common/red_line.xbt",      "ui/textures/common/brush_stroke.xbt",
         "ui/textures/common/halftone_splatter.xbt", "ui/textures/hud/hud_text_box.xbt",
-        "ui/textures/cursor.xbt",
+        "ui/textures/cursor.xbt",               "ui/textures/common/clouds.xbt",
+        "ui/textures/common/frame_color_scratch.xbt",
     };
     static_assert(std::size(kPaths) == kPieceCount);
     Image g_pieces[kPieceCount];

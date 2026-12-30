@@ -30,6 +30,9 @@ namespace {
     };
     static_assert(std::size(kNodes) == kSkillCount);
 
+    // Of the size that would fill the window: the frame behind it goes all the way round.
+    constexpr float kNotebookShare = 0.93f;
+
     const Color kBack(245, 24, 21, 17);
     const Color kEdge(255, 112, 90, 56);
     const Color kText(255, 236, 226, 205);
@@ -124,8 +127,11 @@ std::wstring LearnLabel(const View& view) {
     return label;
 }
 
-Fit::Fit(float width, float height) {
+Fit::Fit(float width, float height, bool notebook) {
     scale = std::min(width / kWidth, height / kHeight);
+    if (notebook) {
+        scale *= kNotebookShare;
+    }
     left = (width - kWidth * scale) / 2;
     top = (height - kHeight * scale) / 2;
 }

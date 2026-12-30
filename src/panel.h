@@ -40,10 +40,10 @@ inline constexpr Rect kFeed{876, 300, 380, kFeedRow * kFeedLines};
 inline constexpr float kNodeRadius = 25.0f;
 inline constexpr float kCursorSize = 26.0f;
 
-// How the space lies on a window of this size.
+// How the space lies on a window of this size. The notebook leaves some of what is behind it to be seen.
 struct Fit {
     float scale, left, top;
-    Fit(float width, float height);
+    Fit(float width, float height, bool notebook = false);
 };
 
 // What PaintPanel paints.

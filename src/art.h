@@ -5,7 +5,7 @@
 
 namespace SkillTree::Art {
 
-enum Piece { kBook, kStrip, kNote, kClip, kStroke, kLine, kSplatter, kStain, kArrow, kPieceCount };
+enum Piece { kBook, kStrip, kNote, kClip, kStroke, kLine, kSplatter, kStain, kArrow, kSmoke, kFrame, kPieceCount };
 
 // Before anything is drawn. False if a picture is missing: then there is no notebook look.
 bool Load(const std::filesystem::path& dataFolder);

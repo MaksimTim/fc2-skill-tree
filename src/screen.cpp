@@ -121,7 +121,7 @@ namespace {
             ScreenToClient(window, &mouse);
             const auto width = static_cast<float>(client.right);
             const auto height = static_cast<float>(client.bottom);
-            const Panel::Fit fit(width, height);
+            const Panel::Fit fit(width, height, Look() == Panel::Style::Notebook);
             const float x = (static_cast<float>(mouse.x) - fit.left) / fit.scale;
             const float y = (static_cast<float>(mouse.y) - fit.top) / fit.scale;
             scene.cursorX = static_cast<float>(mouse.x) / width;
