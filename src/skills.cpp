@@ -45,6 +45,8 @@ namespace {
     constexpr float kNotMadeOut = 0.7f;
     constexpr uint64_t kLongestLookMs = 500;  // between two looks that count as one
     constexpr uint64_t kGraceBackMs = 5'000;
+
+    constexpr float kCrouchedSpeed = 2.5f;  // the game's own, in m/s
 }
 
 const SkillInfo& InfoOf(int skill) { return kSkills[skill]; }
@@ -102,6 +104,7 @@ Effects EffectsOf(const Progress& progress) {
     e.stepsHeard = 7.0f - 2.0f * rank(kUnseen);
     e.stepsCrouched = 1.0f - 0.5f * rank(kShadow);
     e.graceMs = 1'000u * static_cast<uint32_t>(ClampRank(kShadow, progress.ranks[kShadow]));
+    e.creep = 1.0f + 0.20f * rank(kShadow);
     e.scoutXp = 1.0f + 0.25f * rank(kPathfinder);
     e.malaria = 1.0f - 0.25f * rank(kImmunity);
     e.swim = 1.0f + 0.15f * rank(kSwimmer);
@@ -131,6 +134,10 @@ float HoldBack(Sight& sight, float visibility, bool inView, uint32_t graceMs, ui
         sight.last = now;
     }
     return sight.spentMs < graceMs ? kNotMadeOut : visibility;
+}
+
+float CreepSpeed(const Effects& effects, float speed) {
+    return std::max(speed, std::min(speed * effects.creep, kCrouchedSpeed * effects.creep));
 }
 
 bool HearsSteps(const Effects& effects, bool crouched, float distance) {

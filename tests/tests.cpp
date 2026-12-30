@@ -185,7 +185,7 @@ static void WhatSkillsDo() {
     CHECK(none.staminaDrain == 1.0f && none.staminaGain == 1.0f && none.jump == 1.0f && none.killStamina == 0.0f);
     CHECK(none.headshotRefill == 0.0f && none.macheteBars == 0 && none.scoutXp == 1.0f);
     CHECK(VisibilityShare(none, true, 100.0f) == 1.0f);
-    CHECK(none.malaria == 1.0f && none.swim == 1.0f && none.fury == 1.0f && none.wear == 1.0f && none.luck == 0.0f);
+    CHECK(none.malaria == 1.0f && none.swim == 1.0f && none.creep == 1.0f && none.fury == 1.0f && none.wear == 1.0f && none.luck == 0.0f);
 
     Progress p;
     p.ranks.fill(99);  // a spoilt save
@@ -195,11 +195,13 @@ static void WhatSkillsDo() {
     CHECK(Near(all.staminaDrain, 0.55f) && Near(all.staminaGain, 1.5f) && Near(all.jump, 1.4f));
     CHECK(Near(all.killStamina, 0.45f) && all.headshotRefill == 1.0f && all.macheteBars == 2);
     CHECK(Near(all.scoutXp, 1.5f) && all.macheteKills && all.selfReliant);
-    CHECK(Near(all.malaria, 0.5f) && Near(all.swim, 1.3f) && Near(all.fury, 0.6f) && Near(all.wear, 0.6f) && Near(all.luck, 0.6f));
+    CHECK(Near(all.malaria, 0.5f) && Near(all.swim, 1.3f) && Near(all.creep, 1.4f) && Near(all.fury, 0.6f) && Near(all.wear, 0.6f) && Near(all.luck, 0.6f));
     CHECK(Near(VisibilityShare(all, false, 50.0f), 0.7f) && Near(VisibilityShare(all, true, 50.0f), 0.49f));
     // At ten metres a soldier at ease, who needs 0.75, does not make out a crouching player.
     CHECK(VisibilityShare(all, true, 10.0f) < 0.75f && Near(VisibilityShare(all, true, 15.0f), 0.49f));
     CHECK(VisibilityShare(all, true, 3.0f) == 1.0f);
+    CHECK(CreepSpeed(none, 2.5f) == 2.5f && Near(CreepSpeed(all, 2.5f), 3.5f) && Near(CreepSpeed(all, 1.25f), 1.75f));
+    CHECK(Near(CreepSpeed(all, 3.0f), 3.5f) && CreepSpeed(all, 6.0f) == 6.0f && CreepSpeed(all, 0.0f) == 0.0f);
     CHECK(HearsSteps(none, false, 6.9f) && HearsSteps(none, true, 9.0f));  // the game's own say
     CHECK(HearsSteps(all, false, 0.9f) && !HearsSteps(all, false, 1.1f) && !HearsSteps(all, true, 0.1f));
     Progress first;

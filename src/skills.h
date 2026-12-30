@@ -89,6 +89,7 @@ struct Effects {
     float scoutXp = 1.0f;
     float malaria = 1.0f;         // of the pace at which the next attack draws near
     float swim = 1.0f;
+    float creep = 1.0f;           // of the pace crouched
     float fury = 1.0f;            // of a hit, right after a machete kill
     float wear = 1.0f;            // of what a shot takes off the gun
     float luck = 0.0f;            // the chance of more in a diamond case
@@ -110,6 +111,10 @@ struct Sight {
 // that spends nothing, but is held back as well, or he would know the player as soon as he turned.
 // Only a while out of plain view brings the grace back.
 float HoldBack(Sight& sight, float visibility, bool inView, uint32_t graceMs, uint64_t now);
+
+// The speed, in m/s, a crouching player goes at instead of `speed`. A slide, or a run not yet slowed down, is
+// faster than the skill lets anyone creep, and stays as it is.
+float CreepSpeed(const Effects& effects, float speed);
 
 // Whether a soldier not in a fight and `distance` metres away hears the player's steps.
 bool HearsSteps(const Effects& effects, bool crouched, float distance);

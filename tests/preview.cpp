@@ -221,7 +221,7 @@ int main(int argc, char** argv) {
         auto& ranks = scene.view.progress.ranks;
         ranks[kVitality] = ranks[kStamina] = 2;
         ranks[kRecovery] = ranks[kFireproof] = ranks[kAdrenaline] = 1;
-        scene.view.selected = shot.width == 1024 ? kLuck : shot.width == 3840 ? kSilentKill : kColdBlood;
+        scene.view.selected = shot.width == 1024 ? kShadow : shot.width == 3840 ? kSilentKill : kColdBlood;
         scene.toastLevel = 6;
         scene.toastKey = L"K";
         if (!shot.open) {

@@ -45,6 +45,8 @@ namespace {
 
     constexpr ptrdiff_t kPawnData = 0x10;
     constexpr ptrdiff_t kJumpHeight = 0x4B0;
+    // The speed the player walks at. Animations move him by the same step, but hand it a speed from elsewhere.
+    constexpr ptrdiff_t kWalkSpeed = 0x2D0 + 0xB0;
 
     constexpr ptrdiff_t kTargetAgent = 0x08;
     constexpr ptrdiff_t kSensesOwner = 0x10;  // the mind of whoever looks
@@ -85,58 +87,80 @@ namespace {
     std::unordered_map<const void*, Sight> g_sights;  // by the soldier's mind, never followed
 
     // For the log: the way the player has really made, beside the way the game and the skill asked for.
-    void TellSwimming(const float* move) {
-        static uint64_t since = 0;
-        static LARGE_INTEGER last{};
-        static float from[2];
-        static float made = 0.0f;
-        static float asked = 0.0f;
-        static float time = 0.0f;
-        const void* player = Engine::EntityOf(g_pawn);
-        if (!g_verbose || player == nullptr) {
-            return;
+    class Pace {
+    public:
+        explicit Pace(const char* what) : what_(what) {}
+
+        void Tell(const float* move, float share) {
+            const void* player = Engine::EntityOf(g_pawn);
+            if (!g_verbose || player == nullptr) {
+                return;
+            }
+            LARGE_INTEGER now;
+            LARGE_INTEGER perSecond;
+            QueryPerformanceCounter(&now);
+            QueryPerformanceFrequency(&perSecond);
+            const float seconds = static_cast<float>(static_cast<double>(now.QuadPart - last_.QuadPart) /
+                                                     static_cast<double>(perSecond.QuadPart));
+            last_ = now;
+            const float at[] = {Engine::Read<float>(player, Engine::kEntityPosition),
+                                Engine::Read<float>(player, Engine::kEntityPosition + 4)};
+            if (seconds < 0.5f) {  // or he has only just begun
+                const float asked = std::hypot(move[0], move[1]);
+                made_ += std::hypot(at[0] - from_[0], at[1] - from_[1]);
+                asked_ += asked * seconds;
+                changed_ += asked * share * seconds;
+                time_ += seconds;
+            }
+            from_[0] = at[0];
+            from_[1] = at[1];
+            if (const uint64_t ms = GetTickCount64(); ms - since_ > kTellEveryMs && time_ > 1.0f) {
+                FCSE::Logf("%s: %.2f m/s made, %.2f by the game alone, %.2f with the skill", what_, made_ / time_,
+                           asked_ / time_, changed_ / time_);
+                since_ = ms;
+                made_ = asked_ = changed_ = time_ = 0.0f;
+            }
         }
-        LARGE_INTEGER now;
-        LARGE_INTEGER perSecond;
-        QueryPerformanceCounter(&now);
-        QueryPerformanceFrequency(&perSecond);
-        const float seconds = static_cast<float>(static_cast<double>(now.QuadPart - last.QuadPart) /
-                                                 static_cast<double>(perSecond.QuadPart));
-        last = now;
-        const float at[] = {Engine::Read<float>(player, Engine::kEntityPosition),
-                            Engine::Read<float>(player, Engine::kEntityPosition + 4)};
-        if (seconds < 0.5f) {  // or he has only just got into the water
-            made += std::hypot(at[0] - from[0], at[1] - from[1]);
-            asked += std::hypot(move[0], move[1]) * seconds;
-            time += seconds;
-        }
-        from[0] = at[0];
-        from[1] = at[1];
-        if (const uint64_t ms = GetTickCount64(); ms - since > kTellEveryMs && time > 1.0f) {
-            FCSE::Logf("swimming: %.2f m/s made, %.2f by the game alone, %.2f with the skill", made / time,
-                       asked / time, asked / time * g_effects.swim);
-            since = ms;
-            made = asked = time = 0.0f;
-        }
-    }
+
+    private:
+        const char* what_;
+        uint64_t since_ = 0;
+        LARGE_INTEGER last_{};
+        float from_[2]{};
+        float made_ = 0.0f;
+        float asked_ = 0.0f;
+        float changed_ = 0.0f;
+        float time_ = 0.0f;
+    };
 
     uintptr_t __fastcall MoveDetour(uint8_t* pawn, void* unused, const float* move, const float* turn) {
         if (pawn != g_pawn) {
             return g_move(pawn, unused, move, turn);
         }
         // `move` is the speed the body is to go at. Up and down stay the game's: they keep a swimmer afloat.
-        float faster[3];
+        // The game eases its own speed, which is not touched: what is added here never piles up.
+        static Pace swimming("swimming");
+        static Pace creeping("crouching");
+        const float speed = std::hypot(move[0], move[1]);
+        const bool moves = speed > 0.1f;
+        float share = 1.0f;
         if (Engine::Swims(pawn)) {
-            TellSwimming(move);
-            if (g_effects.swim != 1.0f) {
-                faster[0] = move[0] * g_effects.swim;
-                faster[1] = move[1] * g_effects.swim;
-                faster[2] = move[2];
-                if (std::hypot(move[0], move[1]) > 0.1f) {
-                    Tally::Worked(kSwimmer);
-                }
-                move = faster;
+            share = g_effects.swim;
+            swimming.Tell(move, share);
+            if (share != 1.0f && moves) {
+                Tally::Worked(kSwimmer);
             }
+        } else if (moves && move == reinterpret_cast<const float*>(Engine::Read<uint8_t*>(pawn, kPawnData) + kWalkSpeed) &&
+                   Engine::Crouches(pawn) && !Engine::RunsOrSlides(pawn)) {
+            share = CreepSpeed(g_effects, speed) / speed;
+            creeping.Tell(move, share);
+            if (share != 1.0f) {
+                Tally::Worked(kShadow);
+            }
+        }
+        const float faster[] = {move[0] * share, move[1] * share, move[2]};
+        if (share != 1.0f) {
+            move = faster;
         }
         auto& height = *reinterpret_cast<float*>(Engine::Read<uint8_t*>(pawn, kPawnData) + kJumpHeight);
         const float before = height;
