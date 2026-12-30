@@ -5,6 +5,8 @@
 An [FCSE](https://www.nexusmods.com/farcry2/mods/368) plugin that adds experience, levels and a skill tree on its own screen:
 23 skills with 47 ranks in four branches.
 
+![The skill screen in the Notebook look](design/preview_notebook_english.png)
+
 ## Requirements
 
 FCSE 1.5.0 or later (which needs Far Cry 2 patch 1.03).
