@@ -71,6 +71,7 @@ namespace {
 
 FCSE::Relocation<UpdateFn> Update{FCSE::Uplay(0x0065AEA0)};
 FCSE::Relocation<StimFn> SoldierDamage{FCSE::Uplay(0x0069C9C0)};
+FCSE::Relocation<MayGoDownFn> MayGoDown{FCSE::Uplay(0x0069B8D0)};
 FCSE::Relocation<SetCounterFn> SetCounter{FCSE::Uplay(0x00103F30)};
 FCSE::Relocation<StimFn> VehicleStim{FCSE::Uplay(0x00071450)};
 FCSE::Relocation<DamageFn> VehicleDamage{FCSE::Uplay(0x00067170)};

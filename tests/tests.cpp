@@ -157,7 +157,7 @@ static void Skills() {
             CHECK(std::string_view(info.key) != InfoOf(other).key);
         }
     }
-    CHECK(ranks == 46);
+    CHECK(ranks == 47);
     // A save from before a skill was put between two others: what is learnt behind it goes on working.
     Progress old;
     old.xp = XpAtLevel(kMaxLevel);
@@ -194,13 +194,49 @@ static void WhatSkillsDo() {
     CHECK(Near(all.moving, 0.65f) && Near(all.regenDelay, 0.6f) && all.surgeryBars == 2.0f && all.secondWind);
     CHECK(Near(all.staminaDrain, 0.55f) && Near(all.staminaGain, 1.5f) && Near(all.jump, 1.4f));
     CHECK(Near(all.killStamina, 0.45f) && all.headshotRefill == 1.0f && all.macheteBars == 2);
-    CHECK(Near(all.scoutXp, 1.5f));
+    CHECK(Near(all.scoutXp, 1.5f) && all.macheteKills && all.selfReliant);
     CHECK(Near(all.malaria, 0.5f) && Near(all.swim, 1.3f) && Near(all.fury, 0.6f) && Near(all.wear, 0.6f) && Near(all.luck, 0.6f));
-    CHECK(Near(VisibilityShare(all, false, 50.0f), 0.7f) && Near(VisibilityShare(all, true, 50.0f), 0.56f));
+    CHECK(Near(VisibilityShare(all, false, 50.0f), 0.7f) && Near(VisibilityShare(all, true, 50.0f), 0.49f));
+    // At ten metres a soldier at ease, who needs 0.75, does not make out a crouching player.
+    CHECK(VisibilityShare(all, true, 10.0f) < 0.75f && Near(VisibilityShare(all, true, 15.0f), 0.49f));
     CHECK(VisibilityShare(all, true, 3.0f) == 1.0f);
+    CHECK(HearsSteps(none, false, 6.9f) && HearsSteps(none, true, 9.0f));  // the game's own say
+    CHECK(HearsSteps(all, false, 0.9f) && !HearsSteps(all, false, 1.1f) && !HearsSteps(all, true, 0.1f));
+    Progress first;
+    first.ranks[kUnseen] = first.ranks[kShadow] = 1;
+    CHECK(HearsSteps(EffectsOf(first), false, 4.9f) && !HearsSteps(EffectsOf(first), false, 5.1f));
+    CHECK(HearsSteps(EffectsOf(first), true, 2.4f) && !HearsSteps(EffectsOf(first), true, 2.6f));
 
     CHECK(Near(RefillBar(50.0f, 20.0f, 100.0f, 0.5f), 55.0f) && Near(RefillBar(50.0f, 20.0f, 100.0f, 1.0f), 60.0f));
     CHECK(RefillBar(60.0f, 20.0f, 100.0f, 1.0f) == 60.0f && RefillBar(0.0f, 20.0f, 100.0f, 1.0f) == 0.0f);
+}
+
+static void Glimpses() {
+    Sight sight;
+    CHECK(HoldBack(sight, 1.0f, true, 0, 1000) == 1.0f && HoldBack(sight, 0.75f, true, 2000, 1000) == 0.75f);
+    CHECK(sight.last == 0);  // too little to be made out by spends nothing
+    // Nor does creeping up from behind, but he is not to know the player the moment he turns.
+    for (uint64_t now = 1000; now < 60'000; now += 100) {
+        CHECK(HoldBack(sight, 1.0f, false, 2000, now) < 0.75f);
+    }
+    for (uint64_t now = 60'000; now < 62'000; now += 100) {
+        CHECK(HoldBack(sight, 1.0f, true, 2000, now) < 0.75f);
+    }
+    CHECK(HoldBack(sight, 1.0f, true, 2000, 62'000) == 1.0f);
+    CHECK(HoldBack(sight, 1.0f, false, 2000, 66'000) == 1.0f);    // a short look away brings nothing back
+    CHECK(HoldBack(sight, 1.0f, false, 2000, 67'100) < 0.75f);    // a while does
+    CHECK(HoldBack(sight, 1.0f, true, 2000, 67'200) < 0.75f && sight.spentMs == 0);
+    CHECK(HoldBack(sight, 1.0f, true, 2000, 70'200) < 0.75f && sight.spentMs == 500);  // a gap is no look
+    CHECK(EffectsOf({}).graceMs == 0);
+    // Killing quietly is a skill of its own, and does nothing else.
+    Progress p;
+    p.ranks.fill(kMaxRanks);
+    p.ranks[kSilentKill] = 0;
+    CHECK(!EffectsOf(p).macheteKills && !EffectsOf(p).selfReliant && EffectsOf(p).macheteBars == 2);
+    Progress silent;
+    silent.ranks[kSilentKill] = 1;
+    CHECK(EffectsOf(silent).macheteKills && EffectsOf(silent).selfReliant && EffectsOf(silent).macheteBars == 0);
+    CHECK(InfoOf(kSilentKill).needs == kShadow && LevelNeeded(kSilentKill, 1) == 10);
 }
 
 static void Luck() {
@@ -327,6 +363,7 @@ int main() {
     Vehicles();
     Skills();
     WhatSkillsDo();
+    Glimpses();
     Luck();
     Colours();
     Messages();

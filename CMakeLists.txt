@@ -15,7 +15,7 @@ add_compile_definitions(NOMINMAX)
 set(LOOK src/gamefiles.cpp src/art.cpp src/paint.cpp src/notebook.cpp src/panel.cpp src/resources.rc)
 
 add_library(skilltree SHARED src/main.cpp src/engine.cpp src/progress.cpp src/attribution.cpp
-  src/skills.cpp src/words.cpp src/feed.cpp src/tally.cpp src/health.cpp src/body.cpp ${LOOK} src/gamma.cpp src/overlay.cpp src/input.cpp src/sound.cpp src/screen.cpp)
+  src/skills.cpp src/words.cpp src/feed.cpp src/tally.cpp src/health.cpp src/body.cpp src/alarm.cpp src/orders.cpp ${LOOK} src/gamma.cpp src/overlay.cpp src/input.cpp src/sound.cpp src/screen.cpp)
 target_include_directories(skilltree PRIVATE src third_party/fcse)
 target_link_libraries(skilltree PRIVATE gdiplus user32 dxguid)
 

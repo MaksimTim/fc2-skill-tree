@@ -26,7 +26,7 @@ namespace {
         At(0.5f, 0), At(0, 1), At(0, 2), At(0, 3), At(1, 1), At(1, 2), At(1, 3),  // survival
         At(2.5f, 0), At(2, 1), At(2, 2), At(3, 1), At(3, 2), At(3, 3),             // movement
         At(4.5f, 0), At(4, 1), At(4, 2), At(5, 1), At(5, 2),                       // combat
-        At(6.5f, 0), At(6, 1), At(6, 2), At(7, 1),                                 // scouting
+        At(6.5f, 0), At(6, 1), At(6, 2), At(6, 3), At(7, 1),                       // scouting
     };
     static_assert(std::size(kNodes) == kSkillCount);
 

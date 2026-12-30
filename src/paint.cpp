@@ -235,6 +235,12 @@ void Icon(Graphics& g, int skill, const Place& at, const Color& color, const Col
             curve({{8, -21}, {-28, -20}, {-28, 22}, {10, 20}, {13, 20}, {16, 18}, {18, 15}, {-6, 16}, {-10, -10},
                    {8, -21}});
             break;
+        case kSilentKill:  // a dagger, point down
+            shape({{-6, -6}, {6, -6}, {5, 13}, {0, 23}, {-5, 13}});
+            line({{-13, -7}, {13, -7}});
+            pen.SetWidth(6.0f);
+            line({{0, -9}, {0, -19}});
+            break;
         case kPathfinder:  // a compass
             g.DrawEllipse(&pen, -20.0f, -20.0f, 40.0f, 40.0f);
             shape({{11, -11}, {4, 4}, {-11, 11}, {-4, -4}});

@@ -2,6 +2,8 @@
 // spend the points of new levels on skills.
 //
 // The hooks only note what happened; the experience is added once a frame, on the game thread.
+#include "alarm.h"
+#include "orders.h"
 #include "art.h"
 #include "attribution.h"
 #include "body.h"
@@ -51,8 +53,9 @@ namespace {
     // Debris has no owner: it is taken for that of the player's wreck this soon after it and this near it.
     constexpr uint64_t kDebrisMs = 3'000;
     constexpr float kDebrisReach = 30.0f;  // metres
+    constexpr int kMostCuts = 8;
     constexpr char kDebrisName[] = "SpawnedPhysEntity";
-    constexpr size_t kDamageHealthSlot = 0xD0 / sizeof(void*);  // in the class of a soldier's counters
+    constexpr size_t kDamageHealthSlot = 0xC0 / sizeof(void*);  // in the class of a soldier's counters
 
     struct Gain {
         int xp;
@@ -124,6 +127,8 @@ namespace {
     Engine::UpdateFn g_originalUpdate = nullptr;
     Engine::StimFn g_originalSoldierDamage = nullptr;
     Engine::SetCounterFn g_originalSetCounter = nullptr;
+    Engine::MayGoDownFn g_originalMayGoDown = nullptr;
+    std::atomic<bool> g_macheteKills{false};
     Engine::GivePickupFn g_originalGiveDiamonds = nullptr;
     Engine::StimFn g_originalVehicleStim = nullptr;
     Engine::DamageFn g_originalVehicleDamage = nullptr;
@@ -209,6 +214,7 @@ namespace {
             FCSE::Logf("'%s' died beside vehicle %llu and did not sit in it", name.c_str(), beside);
         }
         if (credited) {
+            Alarm::Killed(soldier);
             const bool machete = hit.byPlayer && hit.machete;
             const bool head = hit.byPlayer && hit.headshot;
             burnt = burnt && !hit.byPlayer && !machete;
@@ -236,6 +242,14 @@ namespace {
         if (wrecked) {
             Earn(kXpVehicleWithEnemies, Say(Phrase::VehicleWithEnemies), "vehicle destroyed with enemies in it");
         }
+    }
+
+    // A soldier who may not go down dies of the hit instead.
+    bool __fastcall MayGoDownDetour(void* counters, void* unused, const void* stim, float damage) {
+        if (g_macheteKills && stim != nullptr && Engine::StimDetail(stim) == Engine::kMachete) {
+            return false;
+        }
+        return g_originalMayGoDown(counters, unused, stim, damage);
     }
 
     void __fastcall SoldierDamageDetour(void* counters, void* unused, const void* stim) {
@@ -268,12 +282,27 @@ namespace {
                        hit.byPlayer ? " (the player)" : "");
         }
 
+        const void* mind = Engine::AgentOf(soldier);
+        const bool unaware = mind != nullptr && Engine::Read<int>(mind, Engine::kMindState) <= Engine::kMindAlerted;
+
         const void* outer = std::exchange(g_damaged, counters);
         g_originalSoldierDamage(counters, unused, stim);
+        if (hit.machete && g_verbose) {
+            FCSE::Logf("machete: '%s', %s, health %.0f, %.0f after the cut", Engine::EntityName(soldier).c_str(),
+                       unaware ? "unaware" : "fighting", before, Engine::SoldierHealth(counters));
+        }
+        if (hit.machete && unaware && g_macheteKills) {
+            // The game's own cut again, until it is enough.
+            for (int more = 0; more < kMostCuts && Engine::SoldierHealth(counters) > 0.0f; ++more) {
+                g_originalSoldierDamage(counters, unused, stim);
+            }
+        }
         g_damaged = outer;
 
         if (Engine::SoldierHealth(counters) <= 0.0f) {
             SoldierDied(soldier, vehicle, hit);
+        } else {
+            Orders::Learnt(mind);
         }
     }
 
@@ -284,12 +313,32 @@ namespace {
         if (!Health::Adjust(g_player, counter, value)) {
             return;
         }
+        // The machete's blow at a soldier on his feet does no damage: it sets the little health he is left on
+        // the ground with, past DamageHealth.
+        bool cutDown = false;
+        if (tag != nullptr && *tag == Engine::kMachete && value > 0.0f && Engine::CounterValue(counter) > 0.0f &&
+            GetCurrentThreadId() == g_gameThread) {
+            void* owner = Engine::HealthOwner(counter);
+            void* victim = owner != nullptr && IsSoldier(owner) ? Engine::EntityOf(owner) : nullptr;
+            const float distance = victim != nullptr ? Engine::DistanceBetween(victim, g_player) : -1.0f;
+            cutDown = g_macheteKills && distance >= 0.0f && distance <= kFinishingReach;
+            if (g_verbose) {
+                FCSE::Logf("machete blow%s: '%s' was to be left with %.0f of %.0f, %.1f m from the player: %s",
+                           owner == nullptr ? " at no health of a counters component" : victim == nullptr ? " at no soldier" : "",
+                           Engine::EntityName(victim).c_str(), value, Engine::CounterValue(counter), distance,
+                           cutDown ? "killed" : "let be");
+            }
+            if (cutDown) {
+                value = 0.0f;
+                Tally::Worked(kSilentKill);
+            }
+        }
         void* soldier = nullptr;
         bool finishedOff = false;
         uint64_t vehicle = 0;
         if (value <= 0.0f && Engine::CounterValue(counter) > 0.0f && g_player.load() != nullptr) {
             void* owner = Engine::HealthOwner(counter);
-            finishedOff = tag != nullptr && *tag == Engine::kFinishedOff;
+            finishedOff = cutDown || (tag != nullptr && *tag == Engine::kFinishedOff);
             if (owner != nullptr && owner != g_damaged && (finishedOff || IsSoldier(owner)) &&
                 !IsPlayer(Engine::EntityOf(owner))) {
                 soldier = Engine::EntityOf(owner);
@@ -493,6 +542,7 @@ namespace {
         void* player = Engine::PlayerEntity();
         const bool changed = g_player.exchange(player) != player;
         g_playerVehicle = Engine::VehicleOf(player);
+        Alarm::Follow(player);
         const uint64_t now = GetTickCount64();
         if (changed) {
             g_lastVehicle = 0;
@@ -522,6 +572,8 @@ namespace {
         }
         if (player == nullptr) {
             Body::Apply(nullptr, {});
+            Orders::Follow(nullptr, false);
+            g_macheteKills = false;
             Screen::NoPlayer();
             return;
         }
@@ -560,6 +612,9 @@ namespace {
         const Effects inEffect = EffectsOf(progress);
         Health::Apply(inEffect);
         Body::Apply(player, inEffect);
+        // Nobody misses a car.
+        Orders::Follow(player, inEffect.selfReliant && g_playerVehicle == 0);
+        g_macheteKills = inEffect.macheteKills;
         g_luck = inEffect.luck;
         Tally::Tell(now);
     }
@@ -645,6 +700,9 @@ extern "C" __declspec(dllexport) bool FCSE_Load(const FCSE_PluginAPI* api) {
     Listen("safe houses", Engine::UnlockSafeHouse, &OnUnlockSafeHouse);
     Health::Install();
     Body::Install();
+    Alarm::Install();
+    Orders::Install();
+    Hook("machete", Engine::MayGoDown, &MayGoDownDetour, &g_originalMayGoDown);
     Screen::Install();
     return true;
 }

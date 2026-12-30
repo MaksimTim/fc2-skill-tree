@@ -80,6 +80,7 @@ static void Arrows() {
     CHECK(Panel::Neighbour(kVitality, 0, 1) == kRecovery && Panel::Neighbour(kVitality, 1, 0) == kStamina);
     CHECK(Panel::Neighbour(kRecovery, 1, 0) == kFireproof && Panel::Neighbour(kLuck, 1, 0) == kLuck);
     CHECK(Panel::Neighbour(kFury, 0, 1) == kButcher && Panel::Neighbour(kUnseen, 0, 1) == kShadow);
+    CHECK(Panel::Neighbour(kShadow, 0, 1) == kSilentKill);
     CHECK(Panel::Neighbour(kSecondWind, 0, -1) == kSurgeon && Panel::Neighbour(kJump, 0, 0) == kJump);
 }
 
@@ -220,7 +221,7 @@ int main(int argc, char** argv) {
         auto& ranks = scene.view.progress.ranks;
         ranks[kVitality] = ranks[kStamina] = 2;
         ranks[kRecovery] = ranks[kFireproof] = ranks[kAdrenaline] = 1;
-        scene.view.selected = shot.width == 1024 ? kLuck : shot.width == 3840 ? kGunsmith : kColdBlood;
+        scene.view.selected = shot.width == 1024 ? kLuck : shot.width == 3840 ? kSilentKill : kColdBlood;
         scene.toastLevel = 6;
         scene.toastKey = L"K";
         if (!shot.open) {

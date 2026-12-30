@@ -2,7 +2,7 @@
 
 Far Cry 2 now has experience, levels and a skill tree. Fight, scout and complete missions to earn experience. Every new level gives you a skill point, and you choose what your mercenary gets better at.
 
-There are [b][color=#00ffff]22 skills with 46 ranks[/color][/b] in four branches. The top level is 40, which gives you 39 points, so you cannot learn everything. The skills do not repeat the upgrades you buy with diamonds in the weapon shop.
+There are [b][color=#00ffff]23 skills with 47 ranks[/color][/b] in four branches. The top level is 40, which gives you 39 points, so you cannot learn everything. The skills do not repeat the upgrades you buy with diamonds in the weapon shop.
 
 [color=#e69138][size=4][b]How it works[/b][/size][/color]
 [list]
@@ -43,8 +43,9 @@ There are [b][color=#00ffff]22 skills with 46 ranks[/color][/b] in four branches
 [b][color=#93c47d]Scouting[/color][/b]
 [list]
 [*][b]Pathfinder[/b]: you get 25 / 50% more experience for guard posts, safe houses and diamond cases.[/*]
-[*][b]Stealth[/b]: outside a fight you are 10 / 20 / 30% harder to notice from afar. It does not help up close.[/*]
-[*][b]Shadow[/b]: you are another 10 / 20% harder to notice while crouched.[/*]
+[*][b]Stealth[/b]: outside a fight you are 10 / 20 / 30% harder to notice from afar, and enemies hear your steps from 5 / 3 / 1 m instead of 7. Visibility does not change up close.[/*]
+[*][b]Shadow[/b]: while crouched you are another 15 / 30% harder to notice, your steps are half as loud / silent, and a calm enemy who looks straight at you takes 1 / 2 seconds longer to recognise you.[/*]
+[*][b]Silent Kill[/b]: the machete kills an enemy who is not fighting yet with one blow, and the squad is not alerted all at once. The others join the fight only when they notice you themselves, hear a shot or get hurt. Needs level 10.[/*]
 [*][b]Luck[/b]: a diamond case has a 30 / 60% chance to hold 1 or 2 more diamonds.[/*]
 [/list]
 [color=#e69138][size=4][b]Experience[/b][/size][/color]

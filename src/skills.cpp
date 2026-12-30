@@ -32,12 +32,19 @@ namespace {
         {"SkillTree.Pathfinder", 2, -1},
         {"SkillTree.Unseen", 3, kPathfinder},
         {"SkillTree.Shadow", 2, kUnseen},
+        {"SkillTree.SilentKill", 1, kShadow, 10},
         {"SkillTree.Luck", 2, kPathfinder},
     };
 
     // Nothing up close, all of it from here on.
-    constexpr float kSeenWithin = 5.0f;
-    constexpr float kUnseenFrom = 30.0f;
+    constexpr float kSeenWithin = 3.0f;
+    constexpr float kUnseenFrom = 15.0f;
+
+    // What a soldier at ease makes the player out above, and what he is left with instead.
+    constexpr float kMadeOutAbove = 0.75f;
+    constexpr float kNotMadeOut = 0.7f;
+    constexpr uint64_t kLongestLookMs = 500;  // between two looks that count as one
+    constexpr uint64_t kGraceBackMs = 5'000;
 }
 
 const SkillInfo& InfoOf(int skill) { return kSkills[skill]; }
@@ -90,7 +97,11 @@ Effects EffectsOf(const Progress& progress) {
     e.headshotRefill = 0.5f * rank(kColdBlood);
     e.macheteBars = ClampRank(kButcher, progress.ranks[kButcher]);
     e.unseen = 0.10f * rank(kUnseen);
-    e.unseenCrouched = 0.10f * rank(kShadow);
+    e.unseenCrouched = 0.15f * rank(kShadow);
+    e.macheteKills = e.selfReliant = rank(kSilentKill) > 0;
+    e.stepsHeard = 7.0f - 2.0f * rank(kUnseen);
+    e.stepsCrouched = 1.0f - 0.5f * rank(kShadow);
+    e.graceMs = 1'000u * static_cast<uint32_t>(ClampRank(kShadow, progress.ranks[kShadow]));
     e.scoutXp = 1.0f + 0.25f * rank(kPathfinder);
     e.malaria = 1.0f - 0.25f * rank(kImmunity);
     e.swim = 1.0f + 0.15f * rank(kSwimmer);
@@ -104,6 +115,30 @@ float VisibilityShare(const Effects& effects, bool crouched, float distance) {
     const float seen = (1.0f - effects.unseen) * (crouched ? 1.0f - effects.unseenCrouched : 1.0f);
     const float far = std::clamp((distance - kSeenWithin) / (kUnseenFrom - kSeenWithin), 0.0f, 1.0f);
     return 1.0f - (1.0f - seen) * far;
+}
+
+float HoldBack(Sight& sight, float visibility, bool inView, uint32_t graceMs, uint64_t now) {
+    if (graceMs == 0 || visibility <= kMadeOutAbove) {
+        return visibility;
+    }
+    if (sight.last != 0 && now - sight.last > kGraceBackMs) {
+        sight = {};
+    }
+    if (inView) {
+        if (sight.last != 0) {
+            sight.spentMs += std::min(now - sight.last, kLongestLookMs);
+        }
+        sight.last = now;
+    }
+    return sight.spentMs < graceMs ? kNotMadeOut : visibility;
+}
+
+bool HearsSteps(const Effects& effects, bool crouched, float distance) {
+    const Effects none;
+    if (effects.stepsHeard >= none.stepsHeard && (!crouched || effects.stepsCrouched >= none.stepsCrouched)) {
+        return true;  // the game has judged already
+    }
+    return distance < effects.stepsHeard * (crouched ? effects.stepsCrouched : 1.0f);
 }
 
 int ExtraDiamonds(float chance, uint32_t seed, uint64_t caseId) {

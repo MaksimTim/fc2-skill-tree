@@ -38,6 +38,9 @@ std::string CallersInGame(const void* stackFrom);
 // The pawn of the character `entity`, its component that moves it, and its mind; null for what has none.
 void* PawnOf(void* entity);
 const void* AgentOf(void* entity);
+// What a mind is at: up to 2 at ease or alerted, 3 to 5 fighting, 6 wounded, 7 dead.
+inline constexpr ptrdiff_t kMindState = 0x274;
+inline constexpr int kMindAlerted = 2;
 // Whether a pawn, which may be null, sprints or slides, and whether it crouches.
 bool RunsOrSlides(const void* pawn);
 bool Slides(const void* pawn);
@@ -61,8 +64,11 @@ bool IsHeadshot(const void* stim);
 int StimType(const void* stim);
 inline constexpr int kCrush = 4;
 inline constexpr int kBurn = 7;
+inline constexpr int kBang = 1;  // a shot or a blast, as soldiers hear it
 // The detail of a machete's cut.
 inline constexpr uint32_t kMachete = 0x5BEA92E0;
+// The detail of the sound of the player's steps.
+inline constexpr uint32_t kFootSteps = 0x9CC67D84;
 // The tag a soldier's health is set with when the animation of the machete's finishing move kills him.
 inline constexpr uint32_t kFinishedOff = 0xB02E7EC6;
 
@@ -81,10 +87,13 @@ using StimFn = void(__fastcall*)(void* component, void* unused, const void* stim
 using DamageFn = void(__fastcall*)(void* physics, void* unused, float damage);
 using SetCounterFn = void(__fastcall*)(void* counter, void* unused, float value, uint32_t idLow, uint32_t idHigh,
                                        const uint32_t* tag);
+// Whether a hit leaves a soldier wounded on the ground instead of killing him.
+using MayGoDownFn = bool(__fastcall*)(void* counters, void* unused, const void* stim, float damage);
 using GivePickupFn = void(__fastcall*)(uint8_t* pickup, void* unused, void* holder);
 
 extern FCSE::Relocation<UpdateFn> Update;                // CXGame::Update
 extern FCSE::Relocation<StimFn> SoldierDamage;           // CFCXCountersComponentAI::DamageHealth
+extern FCSE::Relocation<MayGoDownFn> MayGoDown;          // CFCXCountersComponentAI::CanHealthFailureOccur
 extern FCSE::Relocation<SetCounterFn> SetCounter;        // CCounter's setter: every change of any health
 extern FCSE::Relocation<StimFn> VehicleStim;             // CVehiclePhysComponent::ApplyStimToParts
 extern FCSE::Relocation<DamageFn> VehicleDamage;         // CVehiclePhysComponent::ApplyHealthDamage
